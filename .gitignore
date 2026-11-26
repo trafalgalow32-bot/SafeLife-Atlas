@@ -60,3 +60,6 @@ build/
 *.sw?
 .DS_Store
 Thumbs.db
+
+# 로컬 전용 참고자료 (실무 양식·원문 파일) — 공개 레포 제외
+reference data/
