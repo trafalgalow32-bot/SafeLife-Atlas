@@ -18,3 +18,9 @@ body,
   padding: 0;
   height: 100%;
 }
+
+/* 자료실 목록 제목 링크: 평소엔 제목처럼, 포인터·키보드 포커스 시 밑줄 */
+.archive-title-link:hover,
+.archive-title-link:focus-visible {
+  text-decoration: underline !important;
+}

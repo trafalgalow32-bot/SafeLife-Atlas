@@ -55,6 +55,20 @@ def init_db() -> None:
         # 모델을 임포트해야 SQLModel.metadata에 테이블이 등록된다
         from app.models.archive import ArchiveRecord  # noqa: F401
         SQLModel.metadata.create_all(engine)
+        _add_missing_columns(engine)
     except Exception:
         # DB가 설정됐지만 도달 불가/만료 — 서빙은 seed로 폴백하므로 치명적 아님
         pass
+
+
+# 2026-11-27 확장 컬럼. create_all은 기존 테이블에 컬럼을 추가하지 않으므로 직접 보강한다.
+_EXTRA_COLUMNS = ["kind", "area", "sub_keywords", "hashtags", "summary", "node_ids"]
+
+
+def _add_missing_columns(engine: Engine) -> None:
+    from sqlalchemy import inspect, text
+    existing = {c["name"] for c in inspect(engine).get_columns("archive_items")}
+    with engine.begin() as conn:
+        for col in _EXTRA_COLUMNS:
+            if col not in existing:
+                conn.execute(text(f"ALTER TABLE archive_items ADD COLUMN {col} VARCHAR"))

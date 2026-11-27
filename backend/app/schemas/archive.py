@@ -4,35 +4,40 @@ from typing import List, Optional
 from pydantic import BaseModel, ConfigDict, Field
 
 
-class ArchiveItem(BaseModel):
+class _ArchiveExtra(BaseModel):
+    """2026-11-27 확장 필드 — 원본 일괄등록 양식 계승(유형·영역·키워드·해시태그) + 본 플랫폼 고유(요약·노드ID)."""
+    kind: Optional[str] = Field(None, description="자료 유형 (정책·자료·행사·학습)")
+    area: Optional[str] = Field(None, description="43개 영역 또는 '기타'")
+    sub_keywords: Optional[str] = Field(None, description="하위 사회문제 키워드 (쉼표 구분)")
+    hashtags: Optional[str] = Field(None, description="일반 해시태그 (쉼표 구분)")
+    summary: Optional[str] = Field(None, description="2~3줄 요약")
+    node_ids: Optional[str] = Field(None, description="근거 노드 ID (괄호 = 간접)")
+
+
+class ArchiveItem(_ArchiveExtra):
+    model_config = ConfigDict(from_attributes=True)
+    id: Optional[int] = Field(None, description="자료 ID (상세 경로용)")
     title: str = Field(..., description="자료 제목")
-    field: str = Field(..., description="분야")
+    field: str = Field(..., description="10대 분야")
     license: str = Field(..., description="공공누리 유형")
     org: str = Field(..., description="발행기관")
-    date: str = Field(..., description="발행 시점 (YYYY.MM)")
-    url: Optional[str] = Field(None, description="공공누리 원문 URL")
+    date: str = Field(..., description="발행 시점")
+    url: Optional[str] = Field(None, description="원문 URL")
 
 
 class ArchiveListResponse(BaseModel):
     items: List[ArchiveItem]
 
 
-# --- 관리자(slice 2) 스키마 ---
+# --- 관리자 스키마 ---
 
-class ArchiveAdminItem(BaseModel):
-    """관리자 응답용 — 공개 ArchiveItem에 id·status 포함. ORM 객체 직렬화 위해 from_attributes."""
-    model_config = ConfigDict(from_attributes=True)
+class ArchiveAdminItem(ArchiveItem):
+    """관리자 응답용 — 공개 ArchiveItem + status."""
     id: int
-    title: str
-    field: str
-    license: str
-    org: str
-    date: str
-    url: Optional[str] = None
     status: str
 
 
-class ArchiveCreate(BaseModel):
+class ArchiveCreate(_ArchiveExtra):
     title: str
     field: str
     license: str
@@ -42,7 +47,7 @@ class ArchiveCreate(BaseModel):
     status: str = "draft"  # 신규는 기본 draft → 검토 후 published 전환
 
 
-class ArchiveUpdate(BaseModel):
+class ArchiveUpdate(_ArchiveExtra):
     title: Optional[str] = None
     field: Optional[str] = None
     license: Optional[str] = None
@@ -50,3 +55,13 @@ class ArchiveUpdate(BaseModel):
     date: Optional[str] = None
     url: Optional[str] = None
     status: Optional[str] = None
+
+
+class BulkRowError(BaseModel):
+    row: int            # 엑셀 행 번호(1-기준)
+    messages: List[str]
+
+
+class BulkUploadResult(BaseModel):
+    created: int
+    errors: List[BulkRowError]

@@ -4,7 +4,7 @@
 // 워크플로: 작성 중(draft) → 검토 중(review) → 발행됨(published). 공개 자료실은 '발행됨'만 노출.
 // 톤: 본 플랫폼과 동일한 슬레이트+앰버 인라인 스타일(Tailwind 미사용 규율 연속).
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   login,
@@ -15,10 +15,12 @@ import {
   createRecord,
   updateRecord,
   deleteRecord,
+  bulkUpload,
   AdminApiError,
   type AdminRecord,
   type RecordInput,
 } from '../api/adminClient';
+import { KINDS, FIELDS, LICENSES, areasFor } from '../data/taxonomy';
 
 // 상태 배지 메타(3단).
 const STATUS_META: Record<string, { label: string; bg: string; fg: string }> = {
@@ -147,6 +149,7 @@ function DashboardView({ onLogout }: { onLogout: () => void }) {
   const [editing, setEditing] = useState<AdminRecord | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [confirmId, setConfirmId] = useState<number | null>(null);
+  const [bulkOpen, setBulkOpen] = useState(false);
 
   // 공통 에러 처리: 401=세션만료 로그아웃 / 503=DB 미연결 안내 / 그 외 배너.
   const handleErr = useCallback(
@@ -269,9 +272,14 @@ function DashboardView({ onLogout }: { onLogout: () => void }) {
           <p style={{ color: '#475569', fontSize: 13, margin: 0, maxWidth: 620 }}>
             작성 중·검토 중 자료는 비공개이며, <strong style={{ color: '#15803d' }}>발행됨</strong> 자료만 공개 자료실에 노출됩니다.
           </p>
-          <button type="button" onClick={openCreate} style={primaryBtn}>
-            + 새 자료 등록
-          </button>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button type="button" onClick={() => setBulkOpen((v) => !v)} style={{ ...primaryBtn, background: '#fff', color: '#0f172a', border: '1px solid #cbd5e1' }} aria-expanded={bulkOpen}>
+              엑셀 일괄 등록
+            </button>
+            <button type="button" onClick={openCreate} style={primaryBtn}>
+              + 새 자료 등록
+            </button>
+          </div>
         </div>
 
         {banner && (
@@ -291,11 +299,28 @@ function DashboardView({ onLogout }: { onLogout: () => void }) {
           </div>
         )}
 
+        {bulkOpen && (
+          <BulkUploadPanel
+            onDone={async (created) => {
+              setBulkOpen(false);
+              await load();
+              setBanner({ kind: 'info', text: `${created}건을 ‘작성 중’으로 등록했습니다. 검토 요청 → 발행 순서로 진행해 주세요.` });
+            }}
+            onAuthError={onLogout}
+            onCancel={() => setBulkOpen(false)}
+          />
+        )}
+
         {formOpen && (
           <RecordForm
             initial={
               editing
-                ? { title: editing.title, field: editing.field, license: editing.license, org: editing.org, date: editing.date, url: editing.url ?? '' }
+                ? {
+                    title: editing.title, field: editing.field, license: editing.license, org: editing.org, date: editing.date,
+                    url: editing.url ?? '', kind: editing.kind ?? '', area: editing.area ?? '',
+                    sub_keywords: editing.sub_keywords ?? '', hashtags: editing.hashtags ?? '',
+                    summary: editing.summary ?? '', node_ids: editing.node_ids ?? '',
+                  }
                 : null
             }
             editing={!!editing}
@@ -311,7 +336,7 @@ function DashboardView({ onLogout }: { onLogout: () => void }) {
         <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, overflow: 'hidden' }}>
           <div style={{ display: 'flex', gap: 14, padding: '12px 20px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0', fontSize: 12, fontWeight: 600, color: '#64748b' }}>
             <div style={{ flex: 1, minWidth: 0 }}>자료 제목</div>
-            <div style={{ width: 150 }}>분야 · 라이선스</div>
+            <div style={{ width: 170 }}>분야 › 영역 · 라이선스</div>
             <div style={{ width: 92 }}>기관</div>
             <div style={{ width: 64 }}>발행</div>
             <div style={{ width: 72 }}>상태</div>
@@ -328,9 +353,13 @@ function DashboardView({ onLogout }: { onLogout: () => void }) {
               const busy = busyId === rec.id;
               return (
                 <div key={rec.id} style={{ display: 'flex', gap: 14, alignItems: 'center', padding: '14px 20px', borderBottom: i < records.length - 1 ? '1px solid #f1f5f9' : 'none', opacity: busy ? 0.55 : 1 }}>
-                  <div style={{ flex: 1, minWidth: 0, fontWeight: 500, fontSize: 14 }}>{rec.title}</div>
-                  <div style={{ width: 150, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                    <span style={{ fontSize: 11, fontWeight: 600, padding: '3px 8px', borderRadius: 6, background: '#f1f5f9', color: '#475569' }}>{rec.field}</span>
+                  <div style={{ flex: 1, minWidth: 0, fontWeight: 500, fontSize: 14 }}>
+                    {rec.kind && <span style={{ fontSize: 11, fontWeight: 700, color: '#b45309', marginRight: 6 }}>[{rec.kind}]</span>}
+                    {rec.title}
+                    {!rec.area && <span style={{ display: 'block', fontSize: 11, color: '#b45309', marginTop: 3 }}>분류 미기입 — ‘수정’에서 자료 유형·영역을 채워 주세요</span>}
+                  </div>
+                  <div style={{ width: 170, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: 11, fontWeight: 600, padding: '3px 8px', borderRadius: 6, background: '#f1f5f9', color: '#475569' }}>{rec.field}{rec.area ? ` › ${rec.area}` : ''}</span>
                     <span style={{ fontSize: 11, fontWeight: 600, padding: '3px 8px', borderRadius: 6, background: '#eff6ff', color: '#1d4ed8' }}>{rec.license}</span>
                   </div>
                   <div style={{ width: 92, fontSize: 13, color: '#475569' }}>{rec.org}</div>
@@ -381,13 +410,24 @@ function RecordForm({
   onCancel: () => void;
 }) {
   const [f, setF] = useState<RecordInput>(
-    initial ?? { title: '', field: '', license: '제1유형', org: '', date: '', url: '' },
+    initial ?? {
+      title: '', field: '', license: '제1유형', org: '', date: '', url: '',
+      kind: '정책', area: '', sub_keywords: '', hashtags: '', summary: '', node_ids: '',
+    },
   );
   const [err, setErr] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  const set = (k: keyof RecordInput) => (e: React.ChangeEvent<HTMLInputElement>) =>
+  const set = (k: keyof RecordInput) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setF((prev) => ({ ...prev, [k]: e.target.value }));
+
+  // 분야를 바꾸면, 그 분야에 없는 영역은 비운다
+  const setField = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const field = e.target.value;
+    setF((prev) => ({ ...prev, field, area: areasFor(field).includes(prev.area ?? '') ? prev.area : '' }));
+  };
+
+  const opt = (v?: string) => (v && v.trim() ? v.trim() : undefined);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -400,7 +440,13 @@ function RecordForm({
         license: f.license.trim(),
         org: f.org.trim(),
         date: f.date.trim(),
-        url: f.url?.trim() ? f.url.trim() : undefined,
+        url: opt(f.url),
+        kind: opt(f.kind),
+        area: opt(f.area),
+        sub_keywords: opt(f.sub_keywords),
+        hashtags: opt(f.hashtags),
+        summary: opt(f.summary),
+        node_ids: opt(f.node_ids),
       };
       await onSubmit(payload);
     } catch (ex) {
@@ -409,17 +455,31 @@ function RecordForm({
     }
   };
 
+  // 예전에 자유 입력으로 넣은 분야값('가족 - 고령화' 등)도 선택지에 보이게 한다
+  const fieldOptions = f.field && !FIELDS.includes(f.field) ? [f.field, ...FIELDS] : FIELDS;
+
   return (
     <form onSubmit={submit} style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 20, marginBottom: 16 }}>
       <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 14 }}>{editing ? '자료 수정' : '새 자료 등록'}</div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
-        <Field label="제목" required value={f.title} onChange={set('title')} />
-        <Field label="분야" required value={f.field} onChange={set('field')} placeholder="생활안전 · 가족 …" />
-        <Field label="공공누리 유형" required value={f.license} onChange={set('license')} placeholder="제1유형" />
-        <Field label="발행기관" required value={f.org} onChange={set('org')} placeholder="경찰청 · KISTEP …" />
-        <Field label="발행 시점" required value={f.date} onChange={set('date')} placeholder="2026.09" />
-        <Field label="원문 URL (선택)" value={f.url ?? ''} onChange={set('url')} placeholder="https://… (공공누리 원문)" />
+        <Select label="자료 유형" required value={f.kind ?? ''} onChange={set('kind')} options={[...KINDS]} />
+        <Select label="분야 (10대)" required value={f.field} onChange={setField} options={fieldOptions} />
+        <Select label="영역 (43개)" required value={f.area ?? ''} onChange={set('area')} options={areasFor(f.field)} disabled={!f.field} />
+        <Select label="공공누리 유형" required value={f.license} onChange={set('license')} options={LICENSES} />
       </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, marginTop: 12 }}>
+        <Field label="제목" required value={f.title} onChange={set('title')} />
+        <Field label="발행기관" required value={f.org} onChange={set('org')} placeholder="보건복지부 · 과학기술정보통신부 …" />
+        <Field label="발행 시점" required value={f.date} onChange={set('date')} placeholder="2026.10.13" />
+        <Field label="원문 URL" value={f.url ?? ''} onChange={set('url')} placeholder="https://… (기관 게시판 원문)" />
+        <Field label="하위 키워드 (쉼표 구분)" value={f.sub_keywords ?? ''} onChange={set('sub_keywords')} placeholder="돌봄인력 부족, 독거노인" />
+        <Field label="해시태그 (쉼표 구분)" value={f.hashtags ?? ''} onChange={set('hashtags')} placeholder="돌봄로봇, AI 돌봄" />
+        <Field label="근거 노드ID (괄호 = 간접)" value={f.node_ids ?? ''} onChange={set('node_ids')} placeholder="C04, E01, (C05)" />
+      </div>
+      <label style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 12 }}>
+        <span style={fieldLabel}>요약 (2~3줄)</span>
+        <textarea value={f.summary ?? ''} onChange={set('summary')} rows={3} style={{ ...input, resize: 'vertical', lineHeight: 1.6 }} />
+      </label>
 
       {err && (
         <div role="alert" style={{ fontSize: 13, color: '#b91c1c', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 8, padding: '9px 12px', marginTop: 14 }}>
@@ -434,11 +494,125 @@ function RecordForm({
         </button>
       </div>
       {!editing && (
-        <p style={{ fontSize: 12, color: '#94a3b8', margin: '12px 0 0' }}>
+        <p style={{ fontSize: 12, color: '#64748b', margin: '12px 0 0' }}>
           새 자료는 ‘작성 중’으로 등록됩니다. 검토 후 발행하면 공개 자료실에 노출됩니다.
         </p>
       )}
     </form>
+  );
+}
+
+// ───────────────────────── 엑셀 일괄 등록 ─────────────────────────
+// 원본 플랫폼의 '일괄등록 양식' 업로드를 계승. 검토가 끝난 행만 양식에 옮겨 올리면 전부 '작성 중'으로 들어온다.
+
+function BulkUploadPanel({
+  onDone,
+  onAuthError,
+  onCancel,
+}: {
+  onDone: (created: number) => Promise<void>;
+  onAuthError: () => void;
+  onCancel: () => void;
+}) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [rowErrors, setRowErrors] = useState<{ row: number; messages: string[] }[]>([]);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const file = fileRef.current?.files?.[0];
+    if (!file) {
+      setErr('업로드할 .xlsx 파일을 선택해 주세요.');
+      return;
+    }
+    setErr(null);
+    setRowErrors([]);
+    setBusy(true);
+    try {
+      const result = await bulkUpload(file);
+      if (result.errors.length > 0) {
+        setRowErrors(result.errors);
+        setErr(`오류가 있는 행이 ${result.errors.length}개 있어 아무것도 등록하지 않았습니다. 고친 뒤 다시 올려 주세요.`);
+      } else {
+        await onDone(result.created);
+      }
+    } catch (ex) {
+      if (ex instanceof AdminApiError && ex.status === 401) {
+        onAuthError();
+        return;
+      }
+      setErr(ex instanceof Error ? ex.message : '업로드에 실패했습니다.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form onSubmit={submit} style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 20, marginBottom: 16 }}>
+      <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 6 }}>엑셀 일괄 등록</div>
+      <p style={{ fontSize: 13, color: '#475569', margin: '0 0 14px', lineHeight: 1.6 }}>
+        검토를 마친 자료를 일괄등록 양식에 옮겨 올리면 모두 ‘작성 중’으로 들어옵니다. 한 행이라도 오류가 있으면 전체가 등록되지 않습니다.{' '}
+        <a href="/templates/safelife-atlas_bulk_template.xlsx" download style={{ color: '#b45309', fontWeight: 600 }}>
+          빈 양식 내려받기
+        </a>
+      </p>
+      <label style={{ display: 'flex', flexDirection: 'column', gap: 6, maxWidth: 420 }}>
+        <span style={fieldLabel}>일괄등록 양식 (.xlsx)</span>
+        <input ref={fileRef} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style={{ fontSize: 13 }} />
+      </label>
+
+      {err && (
+        <div role="alert" style={{ fontSize: 13, color: '#b91c1c', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 8, padding: '9px 12px', marginTop: 14 }}>
+          {err}
+          {rowErrors.length > 0 && (
+            <ul style={{ margin: '8px 0 0', paddingLeft: 18 }}>
+              {rowErrors.map((r) => (
+                <li key={r.row}>{r.row}행: {r.messages.join(' ')}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 16 }}>
+        <button type="button" onClick={onCancel} style={ghostBtn}>닫기</button>
+        <button type="submit" disabled={busy} style={{ ...primaryBtn, opacity: busy ? 0.6 : 1 }}>
+          {busy ? '올리는 중…' : '업로드(작성 중으로 등록)'}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function Select({
+  label,
+  value,
+  onChange,
+  options,
+  required,
+  disabled,
+}: {
+  label: string;
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
+  options: string[];
+  required?: boolean;
+  disabled?: boolean;
+}) {
+  return (
+    <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <span style={fieldLabel}>
+        {label}
+        {required && <span style={{ color: '#dc2626' }}> *</span>}
+      </span>
+      <select value={value} onChange={onChange} required={required} disabled={disabled} style={input}>
+        <option value="">선택</option>
+        {options.map((o) => (
+          <option key={o} value={o}>{o}</option>
+        ))}
+      </select>
+    </label>
   );
 }
 

@@ -16,6 +16,12 @@ export interface AdminRecord {
   date: string;
   url?: string | null;
   status: string;
+  kind?: string | null;
+  area?: string | null;
+  sub_keywords?: string | null;
+  hashtags?: string | null;
+  summary?: string | null;
+  node_ids?: string | null;
 }
 
 // 생성·수정 입력(공통). status는 생성 시 백엔드가 draft로 기본 처리.
@@ -27,6 +33,17 @@ export interface RecordInput {
   date: string;
   url?: string;
   status?: string;
+  kind?: string;
+  area?: string;
+  sub_keywords?: string;
+  hashtags?: string;
+  summary?: string;
+  node_ids?: string;
+}
+
+export interface BulkUploadResult {
+  created: number;
+  errors: { row: number; messages: string[] }[];
 }
 
 // 호출 측에서 503(DB 미연결)·401(인증) 등을 분기할 수 있도록 상태코드를 품은 에러.
@@ -117,4 +134,13 @@ export async function updateRecord(id: number, patch: Partial<RecordInput>): Pro
 export async function deleteRecord(id: number): Promise<void> {
   const res = await authed(`/admin/archive/${id}`, { method: 'DELETE' });
   if (!res.ok && res.status !== 204) throw new AdminApiError(res.status, await parseError(res));
+}
+
+// 일괄등록 양식(.xlsx) 업로드 → 전 행 '작성 중' 등록. 오류가 있으면 0건 등록 + 행별 오류.
+export async function bulkUpload(file: File): Promise<BulkUploadResult> {
+  const body = new FormData();
+  body.append('file', file);
+  const res = await authed('/admin/archive/bulk', { method: 'POST', body });
+  if (!res.ok) throw new AdminApiError(res.status, await parseError(res));
+  return res.json();
 }

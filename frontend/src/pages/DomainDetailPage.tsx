@@ -1,11 +1,12 @@
 // DomainDetailPage.tsx — 도메인 상세: 사회문제 정의 블록 + 탐색기.
 
-import { useParams, Link } from 'react-router-dom';
+import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { getDomain } from '../data/domains';
 import { Explorer } from '../components/Explorer';
 
 export default function DomainDetailPage() {
   const { domainId } = useParams<{ domainId: string }>();
+  const [searchParams] = useSearchParams();
   const domain = domainId ? getDomain(domainId) : undefined;
 
   if (!domain) {
@@ -44,7 +45,7 @@ export default function DomainDetailPage() {
 
       {domain.status === 'live' ? (
         <div style={{ marginTop: 24 }}>
-          <Explorer domainId={domain.id} />
+          <Explorer domainId={domain.id} initialNodeId={searchParams.get('node') ?? undefined} />
           <div style={{ fontSize: 12, color: '#64748b', marginTop: 12, lineHeight: 1.6 }}>
             인과 엣지(화살표)는 보고서의 원인·영향 분류 체계에 근거한 분석자 추론 레이어입니다.
           </div>

@@ -24,3 +24,6 @@ psycopg[binary]==3.2.9
 # slice 2 — 관리자 인증 (JWT + OAuth2 password form)
 PyJWT==2.10.1
 python-multipart==0.0.20
+# 자료실 일괄등록 양식(.xlsx) 업로드
+openpyxl==3.1.5
+et_xmlfile==2.0.0

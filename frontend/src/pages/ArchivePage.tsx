@@ -1,13 +1,23 @@
-// ArchivePage.tsx — 자료실: 백엔드 서빙(seed) 기반 + 필터·검색·페이지네이션.
+// ArchivePage.tsx — 자료실: 백엔드 서빙 기반 + 분야›영역 필터·검색·페이지네이션.
+// 2026-11-27: 원본(KISTEP 사회문제해결플랫폼 '알림')처럼 게시물 상세로 들어가는 구조로 확장.
 
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useArchive } from '../api/useArchive';
+import { splitTags } from '../data/taxonomy';
 
-const PAGE_SIZE = 4;
+const PAGE_SIZE = 8;
+
+const chipStyle = (active: boolean, small = false): React.CSSProperties => ({
+  padding: small ? '5px 11px' : '7px 14px', fontSize: small ? 12 : 13, fontWeight: active ? 600 : 500, borderRadius: 999,
+  border: '1px solid ' + (active ? '#0f172a' : '#e2e8f0'),
+  background: active ? '#0f172a' : '#fff', color: active ? '#fff' : '#475569', cursor: 'pointer',
+});
 
 export default function ArchivePage() {
   const { items, loading } = useArchive();
   const [field, setField] = useState('전체');
+  const [area, setArea] = useState('전체');
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
 
@@ -17,17 +27,27 @@ export default function ArchivePage() {
     [items],
   );
 
+  // 영역 칩은 선택한 분야 안에서만, 역시 데이터에서 파생.
+  const areas = useMemo(() => {
+    if (field === '전체') return [];
+    const set = new Set(items.filter((i) => i.field === field && i.area).map((i) => i.area as string));
+    return set.size > 1 ? ['전체', ...set] : [];
+  }, [items, field]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return items.filter((item) => {
-      const fieldOk = field === '전체' || item.field === field;
-      const queryOk =
-        q === '' ||
-        item.title.toLowerCase().includes(q) ||
-        item.org.toLowerCase().includes(q);
-      return fieldOk && queryOk;
-    });
-  }, [items, field, query]);
+    return items
+      .filter((item) => {
+        const fieldOk = field === '전체' || item.field === field;
+        const areaOk = area === '전체' || item.area === area;
+        const hay = [item.title, item.org, item.area, ...splitTags(item.sub_keywords), ...splitTags(item.hashtags)]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        return fieldOk && areaOk && (q === '' || hay.includes(q));
+      })
+      .sort((a, b) => b.date.localeCompare(a.date)); // 최신 발행순
+  }, [items, field, area, query]);
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, pageCount);
@@ -53,12 +73,8 @@ export default function ArchivePage() {
                   key={f}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => { setField(f); setPage(1); }}
-                  style={{
-                    padding: '7px 14px', fontSize: 13, fontWeight: active ? 600 : 500, borderRadius: 999,
-                    border: '1px solid ' + (active ? '#0f172a' : '#e2e8f0'),
-                    background: active ? '#0f172a' : '#fff', color: active ? '#fff' : '#475569', cursor: 'pointer',
-                  }}
+                  onClick={() => { setField(f); setArea('전체'); setPage(1); }}
+                  style={chipStyle(active)}
                 >
                   {f}
                 </button>
@@ -70,7 +86,7 @@ export default function ArchivePage() {
             <input
               id="archive-q"
               type="search"
-              placeholder="자료 제목·기관 검색"
+              placeholder="제목·기관·키워드 검색"
               value={query}
               onChange={(e) => { setQuery(e.target.value); setPage(1); }}
               style={{ fontFamily: 'inherit', fontSize: 14, padding: '9px 14px', border: '1px solid #cbd5e1', borderRadius: 8, minWidth: 200, color: '#0f172a' }}
@@ -78,17 +94,27 @@ export default function ArchivePage() {
           </div>
         </div>
 
+        {areas.length > 0 && (
+          <div role="group" aria-label={`${field} 영역 필터`} style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '-4px 0 14px' }}>
+            {areas.map((a) => (
+              <button key={a} type="button" aria-pressed={a === area} onClick={() => { setArea(a); setPage(1); }} style={chipStyle(a === area, true)}>
+                {a}
+              </button>
+            ))}
+          </div>
+        )}
+
         <div aria-live="polite" style={{ fontSize: 13, color: '#475569', marginBottom: 10 }}>
-          {loading ? '자료를 불러오는 중…' : <>총 {filtered.length}건{field !== '전체' ? ` · ${field}` : ''}{query.trim() ? ` · "${query.trim()}" 검색` : ''}</>}
+          {loading ? '자료를 불러오는 중…' : <>총 {filtered.length}건{field !== '전체' ? ` · ${field}` : ''}{area !== '전체' ? ` › ${area}` : ''}{query.trim() ? ` · "${query.trim()}" 검색` : ''}</>}
         </div>
 
         <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, overflow: 'hidden' }}>
           <div style={{ display: 'flex', gap: 16, padding: '12px 20px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0', fontSize: 12, fontWeight: 600, color: '#64748b' }}>
             <div style={{ flex: 1, minWidth: 0 }}>자료 제목</div>
-            <div style={{ width: 160 }}>분야 · 라이선스</div>
-            <div style={{ width: 100 }}>발행기관</div>
-            <div style={{ width: 72 }}>발행</div>
-            <div style={{ width: 96, textAlign: 'right' }}>받기</div>
+            <div style={{ width: 180 }}>분야 › 영역</div>
+            <div style={{ width: 110 }}>발행기관</div>
+            <div style={{ width: 84 }}>발행</div>
+            <div style={{ width: 84, textAlign: 'right' }}>원문</div>
           </div>
 
           {loading && items.length === 0 ? (
@@ -105,24 +131,37 @@ export default function ArchivePage() {
             </div>
           ) : (
             pageItems.map((item, i) => (
-              <div key={item.title} style={{ display: 'flex', gap: 16, alignItems: 'center', padding: '16px 20px', borderBottom: i < pageItems.length - 1 ? '1px solid #f1f5f9' : 'none' }}>
-                <div style={{ flex: 1, minWidth: 0, fontWeight: 500, fontSize: 15 }}>{item.title}</div>
-                <div style={{ width: 160, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: 11, fontWeight: 600, padding: '3px 8px', borderRadius: 6, background: '#f1f5f9', color: '#475569' }}>{item.field}</span>
+              <div key={item.id ?? item.title} style={{ display: 'flex', gap: 16, alignItems: 'center', padding: '16px 20px', borderBottom: i < pageItems.length - 1 ? '1px solid #f1f5f9' : 'none' }}>
+                <div style={{ flex: 1, minWidth: 0, fontSize: 15 }}>
+                  {item.kind && (
+                    <span style={{ fontSize: 11, fontWeight: 700, color: '#b45309', marginRight: 8 }}>[{item.kind}]</span>
+                  )}
+                  {item.id != null ? (
+                    <Link to={`/archive/${item.id}`} style={{ color: '#0f172a', fontWeight: 500, textDecoration: 'none' }} className="archive-title-link">
+                      {item.title}
+                    </Link>
+                  ) : (
+                    <span style={{ fontWeight: 500 }}>{item.title}</span>
+                  )}
+                </div>
+                <div style={{ width: 180, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: 11, fontWeight: 600, padding: '3px 8px', borderRadius: 6, background: '#f1f5f9', color: '#475569' }}>
+                    {item.field}{item.area ? ` › ${item.area}` : ''}
+                  </span>
                   <span style={{ fontSize: 11, fontWeight: 600, padding: '3px 8px', borderRadius: 6, background: '#eff6ff', color: '#1d4ed8' }}>{item.license}</span>
                 </div>
-                <div style={{ width: 100, fontSize: 13, color: '#475569' }}>{item.org}</div>
-                <div style={{ width: 72, fontSize: 13, color: '#64748b' }}>{item.date}</div>
-                <div style={{ width: 96, textAlign: 'right' }}>
+                <div style={{ width: 110, fontSize: 13, color: '#475569' }}>{item.org}</div>
+                <div style={{ width: 84, fontSize: 13, color: '#64748b' }}>{item.date}</div>
+                <div style={{ width: 84, textAlign: 'right' }}>
                   {item.url ? (
                     <a
                       href={item.url}
                       target="_blank"
                       rel="noreferrer"
-                      aria-label={`${item.title} 원문 내려받기 (새 창)`}
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600, color: '#b45309', border: '1px solid #fcd34d', background: '#fffbeb', borderRadius: 8, padding: '7px 12px', textDecoration: 'none' }}
+                      aria-label={`${item.title} 원문 보기 (새 창)`}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 13, fontWeight: 600, color: '#b45309', border: '1px solid #fcd34d', background: '#fffbeb', borderRadius: 8, padding: '7px 12px', textDecoration: 'none' }}
                     >
-                      PDF ↓
+                      원문 ↗
                     </a>
                   ) : (
                     <span style={{ fontSize: 12, color: '#64748b' }}>링크 준비 중</span>
@@ -134,7 +173,7 @@ export default function ArchivePage() {
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 16, flexWrap: 'wrap', gap: 12 }}>
-          <div style={{ fontSize: 12, color: '#64748b' }}>공공누리 제1유형: 출처표시 조건 하에 자유 이용 가능</div>
+          <div style={{ fontSize: 12, color: '#64748b' }}>공공누리 제1유형: 출처표시 조건 하에 자유 이용 가능 · 제목을 누르면 요약과 태그를 볼 수 있습니다</div>
           {pageCount > 1 && (
             <nav aria-label="자료실 페이지" style={{ display: 'flex', gap: 6 }}>
               {Array.from({ length: pageCount }, (_, idx) => idx + 1).map((p) => {

@@ -114,17 +114,7 @@ def _read_published_from_db():
             rows = session.exec(
                 select(ArchiveRecord).where(ArchiveRecord.status == "published")
             ).all()
-        return [
-            ArchiveItem(
-                title=r.title,
-                field=r.field,
-                license=r.license,
-                org=r.org,
-                date=r.date,
-                url=r.url,
-            )
-            for r in rows
-        ]
+        return [ArchiveItem.model_validate(r) for r in rows]
     except Exception:
         return None
 
@@ -136,6 +126,16 @@ def get_archive():
     if items:  # DB 연결 + published 행 존재
         return ArchiveListResponse(items=items)
     return _load_seed_archive()  # DB None/빈/불가 → 영속 seed 폴백
+
+@app.get("/api/v1/archive/{item_id}", response_model=ArchiveItem)
+def get_archive_item(item_id: int):
+    """자료 상세. 공개 목록과 같은 출처(DB published 우선, 없으면 seed)에서 id로 찾는다."""
+    items = _read_published_from_db() or _load_seed_archive().items
+    for it in items:
+        if it.id == item_id:
+            return it
+    raise HTTPException(status_code=404, detail="해당 자료를 찾을 수 없습니다.")
+
 
 @app.get("/api/v1/domains/{domain_id}/graph", response_model=DomainGraphResponse)
 def get_domain_graph(domain_id: str):

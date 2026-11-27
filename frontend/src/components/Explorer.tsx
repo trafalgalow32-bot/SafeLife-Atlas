@@ -22,7 +22,7 @@ const toggleStyle = (active: boolean): CSSProperties => ({
   color: active ? '#ffffff' : '#475569',
 });
 
-export function Explorer({ domainId }: { domainId: string }) {
+export function Explorer({ domainId, initialNodeId }: { domainId: string; initialNodeId?: string }) {
   const [graphData, setGraphData] = useState<DomainGraphResponse | null>(null);
   const [analyticsData, setAnalyticsData] = useState<DomainAnalyticsResponse | null>(null);
   const [selectedNode, setSelectedNode] = useState<ProblemNodeData | null>(null);
@@ -39,9 +39,15 @@ export function Explorer({ domainId }: { domainId: string }) {
       .then(([graph, analytics]) => {
         setGraphData(graph);
         setAnalyticsData(analytics);
+        // 자료실 상세의 '근거가 된 노드' 링크(?node=)로 들어오면 그 노드를 바로 연다
+        const target = initialNodeId ? graph.nodes.find((n) => n.id === initialNodeId) : undefined;
+        if (target) {
+          setSelectedNode(target);
+          setActiveTab('node');
+        }
       })
       .catch((err) => setError(err.message));
-  }, [domainId]);
+  }, [domainId, initialNodeId]);
 
   const handleSelectNode = (node: ProblemNodeData | null) => {
     setSelectedNode(node);

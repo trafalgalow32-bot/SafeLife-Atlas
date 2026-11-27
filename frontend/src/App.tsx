@@ -6,6 +6,7 @@ import HomePage from './pages/HomePage';
 import DomainDetailPage from './pages/DomainDetailPage';
 import ArchivePage from './pages/ArchivePage';
 import AboutPage from './pages/AboutPage';
+import ArchiveDetailPage from './pages/ArchiveDetailPage';
 import AdminPage from './pages/AdminPage';
 
 export default function App() {
@@ -17,6 +18,7 @@ export default function App() {
         <Route index element={<HomePage />} />
         <Route path="domain/:domainId" element={<DomainDetailPage />} />
         <Route path="archive" element={<ArchivePage />} />
+        <Route path="archive/:id" element={<ArchiveDetailPage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
