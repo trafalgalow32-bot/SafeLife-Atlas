@@ -16,7 +16,9 @@ import {
   updateRecord,
   deleteRecord,
   bulkUpload,
+  batchAction,
   AdminApiError,
+  type BatchAction,
   type AdminRecord,
   type RecordInput,
 } from '../api/adminClient';
@@ -150,6 +152,9 @@ function DashboardView({ onLogout }: { onLogout: () => void }) {
   const [busyId, setBusyId] = useState<number | null>(null);
   const [confirmId, setConfirmId] = useState<number | null>(null);
   const [bulkOpen, setBulkOpen] = useState(false);
+  const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [batchBusy, setBatchBusy] = useState(false);
+  const [confirmBatchDelete, setConfirmBatchDelete] = useState(false);
 
   // 공통 에러 처리: 401=세션만료 로그아웃 / 503=DB 미연결 안내 / 그 외 배너.
   const handleErr = useCallback(
@@ -209,11 +214,45 @@ function DashboardView({ onLogout }: { onLogout: () => void }) {
     try {
       await deleteRecord(id);
       setRecords((rs) => rs.filter((r) => r.id !== id));
+      setSelected((prev) => { const next = new Set(prev); next.delete(id); return next; });
       setConfirmId(null);
     } catch (e) {
       handleErr(e);
     } finally {
       setBusyId(null);
+    }
+  };
+
+  // ── 일괄 선택 ──
+  const allIds = records.map((r) => r.id);
+  const allChecked = allIds.length > 0 && allIds.every((id) => selected.has(id));
+  const someChecked = selected.size > 0 && !allChecked;
+  const toggleOne = (id: number) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  const toggleAll = () => setSelected(allChecked ? new Set() : new Set(allIds));
+  // 선택 중 상태별 개수 → 각 일괄 버튼이 실제로 몇 건에 적용되는지 표시
+  const selRecords = records.filter((r) => selected.has(r.id));
+  const countBy = (st: string[]) => selRecords.filter((r) => st.includes(r.status)).length;
+  const BATCH_LABEL: Record<BatchAction, string> = { review: '검토 요청', published: '발행', draft: '작성 중으로', delete: '삭제' };
+
+  const runBatch = async (action: BatchAction) => {
+    setBatchBusy(true);
+    try {
+      const res = await batchAction([...selected], action);
+      await load();
+      setSelected(new Set());
+      setConfirmBatchDelete(false);
+      const skipped = res.skipped.length > 0 ? ` · ${res.skipped.length}건은 현재 상태에서 할 수 없어 건너뜀` : '';
+      setBanner({ kind: 'info', text: `${BATCH_LABEL[action]}: ${res.affected}건 처리${skipped}` });
+    } catch (e) {
+      handleErr(e);
+    } finally {
+      setBatchBusy(false);
     }
   };
 
@@ -332,9 +371,41 @@ function DashboardView({ onLogout }: { onLogout: () => void }) {
           />
         )}
 
+        {/* 일괄 작업 바 — 하나 이상 선택했을 때만 */}
+        {selected.size > 0 && (
+          <div role="region" aria-label="선택한 자료 일괄 작업" style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', background: '#0f172a', color: '#fff', borderRadius: 10, padding: '10px 14px', marginBottom: 10, opacity: batchBusy ? 0.6 : 1 }}>
+            <strong style={{ fontSize: 13, marginRight: 6 }}>{selected.size}건 선택</strong>
+            {confirmBatchDelete ? (
+              <>
+                <span style={{ fontSize: 13, color: '#fecaca' }}>선택한 {selected.size}건을 삭제할까요? 되돌릴 수 없습니다.</span>
+                <button type="button" disabled={batchBusy} onClick={() => runBatch('delete')} style={dangerBtn}>삭제</button>
+                <button type="button" onClick={() => setConfirmBatchDelete(false)} style={ghostBtnDark}>취소</button>
+              </>
+            ) : (
+              <>
+                <button type="button" disabled={batchBusy || countBy(['draft']) === 0} onClick={() => runBatch('review')} style={ghostBtnDark}>검토 요청 ({countBy(['draft'])})</button>
+                <button type="button" disabled={batchBusy || countBy(['review']) === 0} onClick={() => runBatch('published')} style={{ ...ghostBtnDark, borderColor: '#22c55e', color: '#bbf7d0' }}>발행 ({countBy(['review'])})</button>
+                <button type="button" disabled={batchBusy || countBy(['review', 'published']) === 0} onClick={() => runBatch('draft')} style={ghostBtnDark}>작성 중으로 ({countBy(['review', 'published'])})</button>
+                <button type="button" disabled={batchBusy} onClick={() => setConfirmBatchDelete(true)} style={{ ...ghostBtnDark, borderColor: '#f87171', color: '#fecaca' }}>삭제</button>
+                <button type="button" onClick={() => setSelected(new Set())} style={{ ...ghostBtnDark, marginLeft: 'auto' }}>선택 해제</button>
+              </>
+            )}
+          </div>
+        )}
+
         {/* 목록 */}
         <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, overflow: 'hidden' }}>
-          <div style={{ display: 'flex', gap: 14, padding: '12px 20px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0', fontSize: 12, fontWeight: 600, color: '#64748b' }}>
+          <div style={{ display: 'flex', gap: 14, alignItems: 'center', padding: '12px 20px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0', fontSize: 12, fontWeight: 600, color: '#64748b' }}>
+            <div style={{ width: 18 }}>
+              <input
+                type="checkbox"
+                aria-label="전체 선택"
+                checked={allChecked}
+                ref={(el) => { if (el) el.indeterminate = someChecked; }}
+                onChange={toggleAll}
+                disabled={records.length === 0}
+              />
+            </div>
             <div style={{ flex: 1, minWidth: 0 }}>자료 제목</div>
             <div style={{ width: 170 }}>분야 › 영역 · 라이선스</div>
             <div style={{ width: 92 }}>기관</div>
@@ -352,7 +423,10 @@ function DashboardView({ onLogout }: { onLogout: () => void }) {
               const meta = STATUS_META[rec.status] ?? { label: rec.status, bg: '#f1f5f9', fg: '#475569' };
               const busy = busyId === rec.id;
               return (
-                <div key={rec.id} style={{ display: 'flex', gap: 14, alignItems: 'center', padding: '14px 20px', borderBottom: i < records.length - 1 ? '1px solid #f1f5f9' : 'none', opacity: busy ? 0.55 : 1 }}>
+                <div key={rec.id} style={{ display: 'flex', gap: 14, alignItems: 'center', padding: '14px 20px', borderBottom: i < records.length - 1 ? '1px solid #f1f5f9' : 'none', opacity: busy ? 0.55 : 1, background: selected.has(rec.id) ? '#fffbeb' : undefined }}>
+                  <div style={{ width: 18 }}>
+                    <input type="checkbox" aria-label={`${rec.title} 선택`} checked={selected.has(rec.id)} onChange={() => toggleOne(rec.id)} />
+                  </div>
                   <div style={{ flex: 1, minWidth: 0, fontWeight: 500, fontSize: 14 }}>
                     {rec.kind && <span style={{ fontSize: 11, fontWeight: 700, color: '#b45309', marginRight: 6 }}>[{rec.kind}]</span>}
                     {rec.title}

@@ -24,3 +24,9 @@ body,
 .archive-title-link:focus-visible {
   text-decoration: underline !important;
 }
+
+/* 비활성 버튼은 흐리게 (관리자 일괄 작업 바 등) */
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

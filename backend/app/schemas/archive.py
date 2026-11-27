@@ -65,3 +65,14 @@ class BulkRowError(BaseModel):
 class BulkUploadResult(BaseModel):
     created: int
     errors: List[BulkRowError]
+
+
+class BatchRequest(BaseModel):
+    """여러 자료에 같은 작업을 한 번에 — 삭제 또는 상태 전환(review·published·draft)."""
+    ids: List[int] = Field(..., min_length=1, max_length=500)
+    action: str = Field(..., description="delete | review | published | draft")
+
+
+class BatchResult(BaseModel):
+    affected: int
+    skipped: List[int]  # 현재 상태에서 허용되지 않는 전환이라 건너뛴 id

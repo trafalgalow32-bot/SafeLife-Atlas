@@ -144,3 +144,15 @@ export async function bulkUpload(file: File): Promise<BulkUploadResult> {
   if (!res.ok) throw new AdminApiError(res.status, await parseError(res));
   return res.json();
 }
+
+// 일괄 선택 작업: 삭제 또는 상태 전환. 현재 상태에서 허용되지 않는 전환은 건너뛰고 id를 돌려준다.
+export type BatchAction = 'delete' | 'review' | 'published' | 'draft';
+export async function batchAction(ids: number[], action: BatchAction): Promise<{ affected: number; skipped: number[] }> {
+  const res = await authed('/admin/archive/batch', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ids, action }),
+  });
+  if (!res.ok) throw new AdminApiError(res.status, await parseError(res));
+  return res.json();
+}

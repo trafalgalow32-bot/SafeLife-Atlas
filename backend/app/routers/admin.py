@@ -14,6 +14,7 @@ from app.auth import verify_credentials, create_access_token, require_admin
 from app.db import get_engine
 from app.schemas.archive import (
     ArchiveAdminItem, ArchiveCreate, ArchiveUpdate, BulkRowError, BulkUploadResult,
+    BatchRequest, BatchResult,
 )
 from app.taxonomy import validate as validate_taxonomy
 
@@ -205,3 +206,38 @@ async def admin_bulk_upload(file: UploadFile = File(...), _: str = Depends(requi
             session.add(ArchiveRecord(**p.model_dump()))
         session.commit()
     return BulkUploadResult(created=len(payloads), errors=[])
+
+
+# --- 일괄 선택 작업 (삭제·상태 전환) ---
+# 상태 전환은 단건 화면과 같은 규칙만 허용한다(작성 중→검토 중→발행, 반려·내리기는 작성 중으로).
+ALLOWED_FROM = {
+    "review": {"draft"},
+    "published": {"review"},
+    "draft": {"review", "published"},
+}
+
+
+@router.post("/archive/batch", response_model=BatchResult)
+def admin_batch(payload: BatchRequest, _: str = Depends(require_admin)):
+    if payload.action != "delete" and payload.action not in ALLOWED_FROM:
+        raise HTTPException(status_code=422, detail="action은 delete·review·published·draft 중 하나여야 합니다.")
+    engine = _require_engine()
+    from sqlmodel import Session, select
+    from app.models.archive import ArchiveRecord
+    affected, skipped = 0, []
+    with Session(engine) as session:
+        rows = session.exec(select(ArchiveRecord).where(ArchiveRecord.id.in_(payload.ids))).all()
+        found = {r.id for r in rows}
+        skipped.extend(i for i in payload.ids if i not in found)
+        for row in rows:
+            if payload.action == "delete":
+                session.delete(row)
+                affected += 1
+            elif row.status in ALLOWED_FROM[payload.action]:
+                row.status = payload.action
+                session.add(row)
+                affected += 1
+            else:
+                skipped.append(row.id)
+        session.commit()
+    return BatchResult(affected=affected, skipped=skipped)
