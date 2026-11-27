@@ -95,6 +95,10 @@ export default function ArchivePage() {
             <div style={{ padding: '48px 20px', textAlign: 'center', color: '#64748b', fontSize: 14 }}>
               자료를 불러오는 중입니다…
             </div>
+          ) : items.length === 0 ? (
+            <div style={{ padding: '48px 20px', textAlign: 'center', color: '#64748b', fontSize: 14 }}>
+              내부 검토를 거쳐 게시된 자료가 아직 없습니다.
+            </div>
           ) : pageItems.length === 0 ? (
             <div style={{ padding: '48px 20px', textAlign: 'center', color: '#64748b', fontSize: 14 }}>
               조건에 맞는 자료가 없습니다. 분야나 검색어를 바꿔 보세요.

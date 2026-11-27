@@ -55,8 +55,8 @@ export default function DomainDetailPage() {
       ) : (
         <div style={{ marginTop: 24, background: '#fff', border: '1px dashed #cbd5e1', borderRadius: 12, padding: '48px 24px', textAlign: 'center' }}>
           <div style={{ fontSize: 16, fontWeight: 600, color: '#475569' }}>이 사회문제의 구조 탐색기는 준비 중입니다.</div>
-          <div style={{ fontSize: 14, color: '#64748b', marginTop: 6 }}>현재는 보이스피싱 도메인이 공개되어 있습니다.</div>
-          <Link to="/domain/voice-phishing" style={{ display: 'inline-block', marginTop: 16, color: '#b45309', fontWeight: 600, textDecoration: 'none' }}>보이스피싱 탐색기 보기 →</Link>
+          <div style={{ fontSize: 14, color: '#64748b', marginTop: 6 }}>현재는 대표 영역인 고령화·돌봄과 파일럿 보이스피싱이 공개되어 있습니다.</div>
+          <Link to="/domain/elderly-care" style={{ display: 'inline-block', marginTop: 16, color: '#b45309', fontWeight: 600, textDecoration: 'none' }}>고령화·돌봄 탐색기 보기 →</Link>
         </div>
       )}
     </div>

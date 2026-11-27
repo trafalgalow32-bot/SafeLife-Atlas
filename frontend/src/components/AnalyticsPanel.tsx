@@ -104,6 +104,9 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({ analytics, onSel
           <strong style={{ fontSize: '13px', color: '#0f172a' }}>도메인 체감 지표 요약</strong>
           <span style={{ fontSize: '11px', color: '#64748b' }}>총 {analytics.total_nodes}개 노드</span>
         </div>
+        <p style={{ margin: '0 0 10px', fontSize: '11px', color: '#64748b', lineHeight: 1.5 }}>
+          아래 점수는 분석자 추정값으로, 근거 자료로 검증되지 않았습니다(파일럿).
+        </p>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
           <div style={{ background: '#ffffff', padding: '10px', borderRadius: '6px', border: '1px solid #e2e8f0' }}>
             <span style={{ color: '#64748b', fontSize: '11px', display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '4px' }}>

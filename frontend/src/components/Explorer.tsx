@@ -223,6 +223,9 @@ export function Explorer({ domainId }: { domainId: string }) {
                           {selectedNode.quadrant}
                         </span>
                       </div>
+                      <p style={{ fontSize: 12, color: '#64748b', margin: 0, lineHeight: 1.5 }}>
+                        파일럿 도메인의 점수·사분면은 분석자 추정값으로, 근거 자료로 검증되지 않았습니다.
+                      </p>
                     </div>
                   )}
 

@@ -90,8 +90,8 @@ export const CustomProblemNode: React.FC<CustomProblemNodeProps> = memo(({ data 
       ) : (
         /* 지표 게이지 (시급성 vs 과기기대) */
         <div style={{ display: 'flex', justifyContent: 'space-between', color: '#64748b', fontSize: '10px' }}>
-          <span>시급성: <strong style={{ color: '#0f172a' }}>{data.urgency_score}</strong></span>
-          <span>과기기대: <strong style={{ color: '#0f172a' }}>{data.tech_expectation_score}</strong></span>
+          <span>시급성(추정): <strong style={{ color: '#0f172a' }}>{data.urgency_score}</strong></span>
+          <span>과기기대(추정): <strong style={{ color: '#0f172a' }}>{data.tech_expectation_score}</strong></span>
         </div>
       )}
 

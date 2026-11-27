@@ -4,7 +4,7 @@ import { NavLink, Outlet, Link } from 'react-router-dom';
 
 const navItems = [
   { to: '/', label: '홈', end: true },
-  { to: '/domain/voice-phishing', label: '사회문제 탐색', end: false },
+  { to: '/domain/elderly-care', label: '사회문제 탐색', end: false },
   { to: '/archive', label: '자료실', end: false },
   { to: '/about', label: '소개', end: false },
 ];

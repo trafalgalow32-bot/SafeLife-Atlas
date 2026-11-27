@@ -8,7 +8,7 @@ import { EvidenceChips } from './EvidenceChips';
 const summaryOf = (node: ProblemNodeData) =>
   node.intervention
     ? `과학기술 개입 판정: ${INTERVENTION_META[node.intervention].label}`
-    : `시급성: ${node.urgency_score}점 / 과기기대: ${node.tech_expectation_score}점`;
+    : `분석자 추정 — 시급성: ${node.urgency_score}점 / 과기기대: ${node.tech_expectation_score}점`;
 
 interface AccessibleViewProps {
   nodesData: ProblemNodeData[];
@@ -167,7 +167,7 @@ export const AccessibleView: React.FC<AccessibleViewProps> = ({
                     </>
                   ) : (
                     <p style={{ margin: '4px 0' }}>
-                      <strong>시급성:</strong> {node.urgency_score}점 | <strong>과기 기대:</strong> {node.tech_expectation_score}점
+                      <strong>시급성(추정):</strong> {node.urgency_score}점 | <strong>과기 기대(추정):</strong> {node.tech_expectation_score}점
                     </p>
                   )}
                 </div>
