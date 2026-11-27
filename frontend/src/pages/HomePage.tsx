@@ -7,7 +7,7 @@ import { useArchive } from '../api/useArchive';
 function StatusBadge({ status }: { status: DomainMeta['status'] }) {
   if (status === 'live') {
     return (
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, padding: '4px 10px', borderRadius: 999, background: '#fef3c7', color: '#92400e' }}>
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, padding: '4px 10px', borderRadius: 999, background: '#fef3c7', color: '#92400e', whiteSpace: 'nowrap', flexShrink: 0 }}>
         <span style={{ width: 7, height: 7, borderRadius: 999, background: '#d97706', display: 'inline-block' }} />작동 중
       </span>
     );

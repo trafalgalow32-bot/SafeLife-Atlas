@@ -48,6 +48,9 @@ export default function DomainDetailPage() {
           <div style={{ fontSize: 12, color: '#64748b', marginTop: 12, lineHeight: 1.6 }}>
             인과 엣지(화살표)는 보고서의 원인·영향 분류 체계에 근거한 분석자 추론 레이어입니다.
           </div>
+          {domain.judgmentNote && (
+            <div style={{ fontSize: 12, color: '#64748b', marginTop: 6, lineHeight: 1.6 }}>{domain.judgmentNote}</div>
+          )}
         </div>
       ) : (
         <div style={{ marginTop: 24, background: '#fff', border: '1px dashed #cbd5e1', borderRadius: 12, padding: '48px 24px', textAlign: 'center' }}>

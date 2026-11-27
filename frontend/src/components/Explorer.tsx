@@ -8,6 +8,8 @@ import type { DomainAnalyticsResponse } from '../types/analytics';
 import { GraphCanvas } from './GraphCanvas';
 import { AccessibleView } from './AccessibleView';
 import { AnalyticsPanel } from './AnalyticsPanel';
+import { EvidenceChips } from './EvidenceChips';
+import { INTERVENTION_META, chipCounts } from '../types/graph';
 
 const toggleStyle = (active: boolean): CSSProperties => ({
   padding: '6px 14px',
@@ -186,36 +188,61 @@ export function Explorer({ domainId }: { domainId: string }) {
 
                   <hr style={{ margin: '14px 0', border: 'none', borderTop: '1px solid #e2e8f0' }} />
 
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10, background: '#f8fafc', padding: 12, borderRadius: 8, border: '1px solid #e2e8f0' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13 }}>
-                      <span style={{ color: '#475569', fontWeight: 600 }}>시급성 점수</span>
-                      <strong style={{ color: '#0369a1', fontSize: 14 }}>{selectedNode.urgency_score}점</strong>
+                  {selectedNode.intervention ? (
+                    /* 근거 칩 도메인: 모니터링 근거 기반 판정 */
+                    (() => {
+                      const meta = INTERVENTION_META[selectedNode.intervention];
+                      const c = chipCounts(selectedNode);
+                      return (
+                        <div style={{ background: meta.bg, padding: 12, borderRadius: 8, border: `1px ${meta.dashed ? 'dashed' : 'solid'} ${meta.border}` }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13 }}>
+                            <span style={{ color: '#475569', fontWeight: 600 }}>과학기술 개입 판정</span>
+                            <strong style={{ color: meta.color, fontSize: 14 }}>{meta.label}</strong>
+                          </div>
+                          <p style={{ fontSize: 12, color: '#475569', margin: '8px 0 0', lineHeight: 1.5 }}>
+                            {selectedNode.intervention === 'NO_EVIDENCE'
+                              ? '모니터링한 부처 보도자료에서 이 문제를 겨냥한 기술 개입 근거를 아직 찾지 못했습니다. 기술 개입이 없다는 뜻은 아닙니다.'
+                              : `근거 자료 ${c.direct + c.indirect}건 (직접 ${c.direct} · 간접 ${c.indirect}). 판정은 아래 원문 근거에서 자동 계산됩니다.`}
+                          </p>
+                        </div>
+                      );
+                    })()
+                  ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, background: '#f8fafc', padding: 12, borderRadius: 8, border: '1px solid #e2e8f0' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13 }}>
+                        <span style={{ color: '#475569', fontWeight: 600 }}>시급성 점수</span>
+                        <strong style={{ color: '#0369a1', fontSize: 14 }}>{selectedNode.urgency_score}점</strong>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13 }}>
+                        <span style={{ color: '#475569', fontWeight: 600 }}>과기 해결 기대</span>
+                        <strong style={{ color: '#15803d', fontSize: 14 }}>{selectedNode.tech_expectation_score}점</strong>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13, paddingTop: 6, borderTop: '1px solid #e2e8f0' }}>
+                        <span style={{ color: '#475569', fontWeight: 600 }}>대응 사분면</span>
+                        <span style={{ padding: '2px 8px', borderRadius: 4, fontSize: 11, fontWeight: 700, fontFamily: 'monospace', background: '#0f172a', color: '#ffffff' }}>
+                          {selectedNode.quadrant}
+                        </span>
+                      </div>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13 }}>
-                      <span style={{ color: '#475569', fontWeight: 600 }}>과기 해결 기대</span>
-                      <strong style={{ color: '#15803d', fontSize: 14 }}>{selectedNode.tech_expectation_score}점</strong>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13, paddingTop: 6, borderTop: '1px solid #e2e8f0' }}>
-                      <span style={{ color: '#475569', fontWeight: 600 }}>대응 사분면</span>
-                      <span style={{ padding: '2px 8px', borderRadius: 4, fontSize: 11, fontWeight: 700, fontFamily: 'monospace', background: '#0f172a', color: '#ffffff' }}>
-                        {selectedNode.quadrant}
-                      </span>
-                    </div>
-                  </div>
+                  )}
 
                   {selectedNode.reference_chips && selectedNode.reference_chips.length > 0 && (
                     <div style={{ marginTop: 20 }}>
                       <strong style={{ fontSize: 13, color: '#0f172a', display: 'block', marginBottom: 8 }}>
-                        관련 성과 및 브리프 레퍼런스
+                        {selectedNode.intervention ? '근거 자료 (부처 보도자료 원문)' : '관련 성과 및 브리프 레퍼런스'}
                       </strong>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                        {selectedNode.reference_chips.map((chip, idx) => (
-                          <div key={idx} style={{ background: '#f8fafc', border: '1px solid #e2e8f0', padding: '10px 12px', borderRadius: 6, fontSize: 12 }}>
-                            <div style={{ color: '#0369a1', fontWeight: 700, marginBottom: 2 }}>[{chip.source_type}]</div>
-                            <div style={{ color: '#1e293b', lineHeight: 1.4 }}>{chip.title}</div>
-                          </div>
-                        ))}
-                      </div>
+                      {selectedNode.intervention ? (
+                        <EvidenceChips chips={selectedNode.reference_chips} />
+                      ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                          {selectedNode.reference_chips.map((chip, idx) => (
+                            <div key={idx} style={{ background: '#f8fafc', border: '1px solid #e2e8f0', padding: '10px 12px', borderRadius: 6, fontSize: 12 }}>
+                              <div style={{ color: '#0369a1', fontWeight: 700, marginBottom: 2 }}>[{chip.source_type}]</div>
+                              <div style={{ color: '#1e293b', lineHeight: 1.4 }}>{chip.title}</div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

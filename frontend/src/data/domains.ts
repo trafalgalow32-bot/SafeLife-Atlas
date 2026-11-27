@@ -17,9 +17,28 @@ export interface DomainMeta {
   nodeSummary?: string;
   metrics?: DomainMetric[];
   sourceNote?: string;
+  judgmentNote?: string; // 노드 판정 근거 안내(근거 칩 도메인)
 }
 
 export const DOMAINS: DomainMeta[] = [
+  {
+    id: 'elderly-care',
+    name: '고령화·돌봄',
+    category: '가족',
+    status: 'live',
+    shortDef: '돌봄이 필요한 노인은 빠르게 늘지만 돌볼 사람과 시설이 따라가지 못하는 돌봄 공백 문제.',
+    definition:
+      '초고령사회 진입으로 돌봄 수요는 급증하는 반면, 돌봄 인력·시설·가족의 돌봄 여력은 이를 따라가지 못해 생기는 돌봄 공백(수요 ≫ 공급). 독거·고립, 치매·만성질환, 인력 부족, 지역 사각지대 등 여러 원인이 고독사·응급 지연·가족 부담 같은 영향으로 이어지는 복합 구조를 가진다.',
+    nodeSummary: '19개 세부문제 · 24개 인과관계',
+    metrics: [
+      { label: '65세 이상 인구 비율', value: '20.7%' },
+      { label: '요양보호사 부족 전망(2028)', value: '11.7만 명' },
+      { label: '고독사 사망자(2024)', value: '3,924명' },
+    ],
+    sourceNote: '출처: 국가데이터처 2025 인구주택총조사, 건강보험연구원 요양보호사 수급전망(전망치), 보건복지부 2024 고독사 실태조사',
+    judgmentNote:
+      '노드 판정은 2025~26 과학기술정보통신부·보건복지부 보도자료(공공누리 제1유형) 모니터링 근거로 자동 계산됩니다. 직접 근거가 있으면 "직접 근거", 간접 근거만 있으면 "간접 근거", 찾지 못했으면 "근거 미발견"이며, 근거 미발견은 기술 개입이 없다는 뜻이 아닙니다.',
+  },
   {
     id: 'voice-phishing',
     name: '보이스피싱',

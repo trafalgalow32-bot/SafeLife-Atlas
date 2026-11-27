@@ -34,27 +34,55 @@ function getStructuredLayout(
 
   const nodes: Node[] = [];
 
-  // 발생 원인 (16개): 좌측 2개 컬럼으로 지그재그 배치
-  causes.forEach((node, index) => {
-    const col = index % 2;
-    const row = Math.floor(index / 2);
-    nodes.push({
-      id: node.id,
-      type: 'customProblem',
-      position: { x: col * 260 + 50, y: row * 85 + 40 },
-      data: { ...node },
-    });
-  });
+  // 원인이 영향보다 훨씬 많으면(예: 보이스피싱 16:6) 원인을 2열 지그재그로,
+  // 비슷하면(예: 고령화·돌봄 9:10) 원인·영향을 각 1열로 세워 세로 길이를 맞춘다.
+  const twoColumnCauses = causes.length > impacts.length * 1.5;
 
-  // 파급 영향 (6개): 우측 컬럼으로 일렬 배치
-  impacts.forEach((node, index) => {
-    nodes.push({
-      id: node.id,
-      type: 'customProblem',
-      position: { x: 620, y: index * 110 + 80 },
-      data: { ...node },
+  if (twoColumnCauses) {
+    // 발생 원인: 좌측 2개 컬럼으로 지그재그 배치
+    causes.forEach((node, index) => {
+      const col = index % 2;
+      const row = Math.floor(index / 2);
+      nodes.push({
+        id: node.id,
+        type: 'customProblem',
+        position: { x: col * 260 + 50, y: row * 85 + 40 },
+        data: { ...node },
+      });
     });
-  });
+
+    // 파급 영향: 우측 컬럼으로 일렬 배치
+    impacts.forEach((node, index) => {
+      nodes.push({
+        id: node.id,
+        type: 'customProblem',
+        position: { x: 620, y: index * 110 + 80 },
+        data: { ...node },
+      });
+    });
+  } else {
+    // 원인·영향 각 1열. 두 열의 전체 높이를 같게 맞춰 화살표가 고르게 퍼지도록 한다.
+    const rowGap = 80;
+    const totalHeight = Math.max(causes.length, impacts.length) * rowGap;
+    const causeGap = totalHeight / Math.max(causes.length, 1);
+    const impactGap = totalHeight / Math.max(impacts.length, 1);
+    causes.forEach((node, index) => {
+      nodes.push({
+        id: node.id,
+        type: 'customProblem',
+        position: { x: 50, y: index * causeGap + 40 },
+        data: { ...node },
+      });
+    });
+    impacts.forEach((node, index) => {
+      nodes.push({
+        id: node.id,
+        type: 'customProblem',
+        position: { x: 470, y: index * impactGap + 40 },
+        data: { ...node },
+      });
+    });
+  }
 
   const edges: Edge[] = edgesData.map((edge, index) => ({
     id: `edge-${edge.source}-${edge.target}-${index}`,

@@ -14,6 +14,7 @@ from app.schemas.analytics import (
     QuadrantSummary,
     RankedNode,
     GapNode,
+    EvidenceNode,
 )
 from app.db import init_db, get_engine
 from app.routers.admin import router as admin_router
@@ -51,6 +52,30 @@ def load_domain_data(domain_id: str) -> dict:
         raise HTTPException(status_code=404, detail="도메인 데이터를 찾을 수 없습니다.")
     with open(file_path, "r", encoding="utf-8") as f:
         return json.load(f)
+
+# --- 근거 칩 판정 (evidence_chips 도메인, 2026-11-27) ---
+# 노드 판정은 저장값이 아니라 칩에서 매번 계산한다(단일 원본 = 칩).
+# 직접 칩 ≥1 → DIRECT, 간접 칩만 → INDIRECT, 칩 0 → NO_EVIDENCE(근거 미발견 ≠ 기술 개입 없음).
+
+def is_evidence_domain(data: dict) -> bool:
+    return data.get("judgment_basis") == "evidence_chips"
+
+
+def chip_counts(node: dict) -> tuple[int, int]:
+    chips = node.get("reference_chips", [])
+    direct = sum(1 for c in chips if c.get("directness") == "direct")
+    indirect = sum(1 for c in chips if c.get("directness") == "indirect")
+    return direct, indirect
+
+
+def compute_intervention(node: dict) -> str:
+    direct, indirect = chip_counts(node)
+    if direct > 0:
+        return "DIRECT"
+    if indirect > 0:
+        return "INDIRECT"
+    return "NO_EVIDENCE"
+
 
 @app.get("/", include_in_schema=False)
 def root():
@@ -118,6 +143,10 @@ def get_domain_graph(domain_id: str):
     # 총 노드 수 갱신 및 최신 스키마 반환
     data["total_nodes"] = len(data.get("nodes", []))
     data["data_source_version"] = data.get("data_source_version", "2026-HYBRID")
+    data["judgment_basis"] = data.get("judgment_basis", "score")
+    if is_evidence_domain(data):
+        for n in data.get("nodes", []):
+            n["intervention"] = compute_intervention(n)
     return data
 
 @app.get("/api/v1/domains/{domain_id}/analytics", response_model=DomainAnalyticsResponse)
@@ -131,6 +160,30 @@ def get_domain_analytics(domain_id: str):
     total_nodes = len(nodes)
     causes = [n for n in nodes if n.get("node_type") == "CAUSE"]
     impacts = [n for n in nodes if n.get("node_type") == "IMPACT"]
+
+    # 근거 칩 도메인: 점수 대신 노드별 근거 집계를 반환
+    if is_evidence_domain(data):
+        evidence_nodes = []
+        sources = set()
+        for n in nodes:
+            direct, indirect = chip_counts(n)
+            for c in n.get("reference_chips", []):
+                sources.add(c.get("url") or c.get("title"))
+            evidence_nodes.append(EvidenceNode(
+                id=n["id"], label=n["label"], node_type=n["node_type"],
+                direct_count=direct, indirect_count=indirect,
+                intervention=compute_intervention(n),
+            ))
+        return DomainAnalyticsResponse(
+            domain_id=domain_id,
+            total_nodes=total_nodes,
+            cause_count=len(causes),
+            impact_count=len(impacts),
+            judgment_basis="evidence_chips",
+            evidence_nodes=evidence_nodes,
+            evidence_source_count=len(sources),
+            monitoring_note=data.get("monitoring_note"),
+        )
 
     # 1. 평균 산출
     avg_urgency = round(sum(n["urgency_score"] for n in nodes) / total_nodes, 2)

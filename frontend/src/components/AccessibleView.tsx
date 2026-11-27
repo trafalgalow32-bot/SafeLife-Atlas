@@ -1,7 +1,14 @@
 // AccessibleView.tsx
 
 import React from 'react';
-import type { ProblemNodeData, ProblemEdgeData } from '../types/graph';
+import { INTERVENTION_META, type ProblemNodeData, type ProblemEdgeData } from '../types/graph';
+import { EvidenceChips } from './EvidenceChips';
+
+// 노드 요약 문구: 근거 칩 도메인은 판정, 점수 도메인은 점수
+const summaryOf = (node: ProblemNodeData) =>
+  node.intervention
+    ? `과학기술 개입 판정: ${INTERVENTION_META[node.intervention].label}`
+    : `시급성: ${node.urgency_score}점 / 과기기대: ${node.tech_expectation_score}점`;
 
 interface AccessibleViewProps {
   nodesData: ProblemNodeData[];
@@ -70,12 +77,12 @@ export const AccessibleView: React.FC<AccessibleViewProps> = ({
                       color: '#0f172a',
                     }}
                   >
-                    <span style={{ color: '#64748b' }}>[{node.id}]</span> {node.label} (시급성: {node.urgency_score}점 / 과기기대: {node.tech_expectation_score}점)
+                    <span style={{ color: '#64748b' }}>[{node.id}]</span> {node.label} ({summaryOf(node)})
                   </summary>
                   
                   <div style={{ marginTop: '12px', fontSize: '13px', color: '#334155', lineHeight: 1.6 }}>
                     <p style={{ margin: '6px 0' }}><strong>상세 설명:</strong> {node.description}</p>
-                    <p style={{ margin: '6px 0' }}><strong>대응 사분면:</strong> {node.quadrant}</p>
+                    {node.quadrant && <p style={{ margin: '6px 0' }}><strong>대응 사분면:</strong> {node.quadrant}</p>}
                     
                     {connected.length > 0 && (
                       <div style={{ marginTop: '8px', padding: '8px', background: '#eff6ff', borderRadius: '4px' }}>
@@ -92,12 +99,16 @@ export const AccessibleView: React.FC<AccessibleViewProps> = ({
 
                     {node.reference_chips.length > 0 && (
                       <div style={{ marginTop: '8px' }}>
-                        <strong>연계 레퍼런스:</strong>
-                        {node.reference_chips.map((chip, idx) => (
-                          <div key={idx} style={{ color: '#0369a1', marginTop: '2px' }}>
-                            • [{chip.source_type}] {chip.title}
-                          </div>
-                        ))}
+                        <strong>{node.intervention ? '근거 자료:' : '연계 레퍼런스:'}</strong>
+                        {node.intervention ? (
+                          <div style={{ marginTop: '4px' }}><EvidenceChips chips={node.reference_chips} compact /></div>
+                        ) : (
+                          node.reference_chips.map((chip, idx) => (
+                            <div key={idx} style={{ color: '#0369a1', marginTop: '2px' }}>
+                              • [{chip.source_type}] {chip.title}
+                            </div>
+                          ))
+                        )}
                       </div>
                     )}
 
@@ -145,9 +156,20 @@ export const AccessibleView: React.FC<AccessibleViewProps> = ({
                 </div>
                 <div style={{ marginTop: '6px', fontSize: '13px', color: '#334155' }}>
                   <p style={{ margin: '4px 0' }}><strong>정의:</strong> {node.description}</p>
-                  <p style={{ margin: '4px 0' }}>
-                    <strong>시급성:</strong> {node.urgency_score}점 | <strong>과기 기대:</strong> {node.tech_expectation_score}점
-                  </p>
+                  {node.intervention ? (
+                    <>
+                      <p style={{ margin: '4px 0' }}>
+                        <strong>과학기술 개입 판정:</strong> {INTERVENTION_META[node.intervention].label}
+                      </p>
+                      {node.reference_chips.length > 0 && (
+                        <div style={{ marginTop: '4px' }}><EvidenceChips chips={node.reference_chips} compact /></div>
+                      )}
+                    </>
+                  ) : (
+                    <p style={{ margin: '4px 0' }}>
+                      <strong>시급성:</strong> {node.urgency_score}점 | <strong>과기 기대:</strong> {node.tech_expectation_score}점
+                    </p>
+                  )}
                 </div>
               </div>
             </li>

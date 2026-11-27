@@ -1,0 +1,515 @@
+{
+  "domain_id": "elderly-care",
+  "domain_name": "고령화·돌봄 (돌봄 공백)",
+  "data_source_version": "2026-11-MONITORING",
+  "judgment_basis": "evidence_chips",
+  "monitoring_note": "2025~26 과기정통부·보건복지부 보도자료 모니터링 기준(2026-11-27). 수집 9건 중 중복 1건·선언형 1건 제외, 근거 원문 7건(공공누리 제1유형).",
+  "nodes": [
+    {
+      "id": "C01",
+      "label": "노인인구 급증",
+      "node_type": "CAUSE",
+      "description": "베이비부머의 고령층 진입으로 65세 이상 인구와 돌봄 수요가 빠르게 늘어나는 구조적 변화.",
+      "reference_chips": []
+    },
+    {
+      "id": "C02",
+      "label": "독거노인·사회적 고립",
+      "node_type": "CAUSE",
+      "description": "홀로 사는 노인이 늘고 가족·이웃과의 연결이 약해져, 위기 상황을 알아챌 사람이 없는 상태.",
+      "reference_chips": [
+        {
+          "title": "국민 체감 높이는복지·돌봄 분야 AI 신속 상용화 본격 시동",
+          "source_type": "부처 보도자료",
+          "org": "보건복지부",
+          "date": "2026-03-25",
+          "url": "https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1489785&tag=&nPage=5",
+          "license": "공공누리 1유형",
+          "directness": "direct",
+          "category": "정책"
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "label": "치매·만성질환 증가",
+      "node_type": "CAUSE",
+      "description": "치매와 만성질환을 가진 노인이 늘며 장기적·전문적 돌봄 수요가 커지는 현상.",
+      "reference_chips": []
+    },
+    {
+      "id": "C04",
+      "label": "돌봄인력 부족",
+      "node_type": "CAUSE",
+      "description": "요양보호사 등 돌봄 종사자 공급이 수요를 따라가지 못하는 상황. 낮은 처우와 고강도 업무로 유입이 적음.",
+      "reference_chips": [
+        {
+          "title": "[보도참고] 위기를 기회로 바꾸는 새로운 해법, 복지부와 과기정통부 “AI 돌봄기술 전주기 지원” 본격 시동",
+          "source_type": "부처 보도자료",
+          "org": "과학기술정보통신부",
+          "date": "2026-04-16",
+          "url": "https://www.msit.go.kr/bbs/view.do?sCode=user&mId=307&mPid=208&bbsSeqNo=94&nttSeqNo=3187170",
+          "license": "공공누리 1유형",
+          "directness": "direct",
+          "category": "정책"
+        },
+        {
+          "title": "AI의 도움으로 24시간 끊김없는 돌봄, 더 쉽게 누리는 복지, 사람에 집중하는 돌봄 만든다",
+          "source_type": "부처 보도자료",
+          "org": "보건복지부",
+          "date": "2026-10-06",
+          "url": "https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1492156&tag=&nPage=1",
+          "license": "공공누리 1유형",
+          "directness": "direct",
+          "category": "정책"
+        },
+        {
+          "title": "AI로 만들어가는 미래 복지·돌봄혁신계획 구체화",
+          "source_type": "부처 보도자료",
+          "org": "보건복지부",
+          "date": "2026-06-25",
+          "url": "https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1491016&tag=&nPage=3",
+          "license": "공공누리 1유형",
+          "directness": "direct",
+          "category": "정책"
+        },
+        {
+          "title": "“초고령사회 간병 부담 어떻게 줄일까”국립재활원, 돌봄 로봇 정책 심포지엄 개최",
+          "source_type": "부처 보도자료",
+          "org": "보건복지부",
+          "date": "2026-06-25",
+          "url": "https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1491011&tag=&nPage=4",
+          "license": "공공누리 1유형",
+          "directness": "direct",
+          "category": "정책"
+        },
+        {
+          "title": "국민 체감 높이는복지·돌봄 분야 AI 신속 상용화 본격 시동",
+          "source_type": "부처 보도자료",
+          "org": "보건복지부",
+          "date": "2026-03-25",
+          "url": "https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1489785&tag=&nPage=5",
+          "license": "공공누리 1유형",
+          "directness": "direct",
+          "category": "정책"
+        }
+      ]
+    },
+    {
+      "id": "C05",
+      "label": "시설 수용 한계",
+      "node_type": "CAUSE",
+      "description": "요양시설 등 시설 돌봄의 수용 능력이 늘어나는 수요를 감당하지 못하는 상태.",
+      "reference_chips": [
+        {
+          "title": "“AI 응용제품, 1~2년 내 시장으로 달린다” AX-Sprint 229개 제품·서비스 선정",
+          "source_type": "부처 보도자료",
+          "org": "과학기술정보통신부",
+          "date": "2026-06-19",
+          "url": "https://www.msit.go.kr/bbs/view.do?sCode=user&mId=307&mPid=208&bbsSeqNo=94&nttSeqNo=3187454",
+          "license": "공공누리 1유형",
+          "directness": "indirect",
+          "category": null
+        },
+        {
+          "title": "[보도참고] 위기를 기회로 바꾸는 새로운 해법, 복지부와 과기정통부 “AI 돌봄기술 전주기 지원” 본격 시동",
+          "source_type": "부처 보도자료",
+          "org": "과학기술정보통신부",
+          "date": "2026-04-16",
+          "url": "https://www.msit.go.kr/bbs/view.do?sCode=user&mId=307&mPid=208&bbsSeqNo=94&nttSeqNo=3187170",
+          "license": "공공누리 1유형",
+          "directness": "indirect",
+          "category": "정책"
+        },
+        {
+          "title": "AI의 도움으로 24시간 끊김없는 돌봄, 더 쉽게 누리는 복지, 사람에 집중하는 돌봄 만든다",
+          "source_type": "부처 보도자료",
+          "org": "보건복지부",
+          "date": "2026-10-06",
+          "url": "https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1492156&tag=&nPage=1",
+          "license": "공공누리 1유형",
+          "directness": "indirect",
+          "category": "정책"
+        },
+        {
+          "title": "AI로 만들어가는 미래 복지·돌봄혁신계획 구체화",
+          "source_type": "부처 보도자료",
+          "org": "보건복지부",
+          "date": "2026-06-25",
+          "url": "https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1491016&tag=&nPage=3",
+          "license": "공공누리 1유형",
+          "directness": "indirect",
+          "category": "정책"
+        },
+        {
+          "title": "국민 체감 높이는복지·돌봄 분야 AI 신속 상용화 본격 시동",
+          "source_type": "부처 보도자료",
+          "org": "보건복지부",
+          "date": "2026-03-25",
+          "url": "https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1489785&tag=&nPage=5",
+          "license": "공공누리 1유형",
+          "directness": "indirect",
+          "category": "정책"
+        }
+      ]
+    },
+    {
+      "id": "C06",
+      "label": "가족 돌봄여력 감소",
+      "node_type": "CAUSE",
+      "description": "1인가구·맞벌이 증가로 가족이 돌봄을 맡을 여력이 줄어드는 변화.",
+      "reference_chips": []
+    },
+    {
+      "id": "C07",
+      "label": "장기요양보험 재정 압박",
+      "node_type": "CAUSE",
+      "description": "돌봄 수요 증가에 따라 장기요양보험 지출이 늘며 재정 지속가능성이 압박받는 문제.",
+      "reference_chips": []
+    },
+    {
+      "id": "C08",
+      "label": "수가·인센티브 구조",
+      "node_type": "CAUSE",
+      "description": "돌봄 서비스 수가와 보상 구조가 종사자 처우와 서비스 질을 충분히 뒷받침하지 못하는 문제.",
+      "reference_chips": []
+    },
+    {
+      "id": "C09",
+      "label": "지역 돌봄 사각지대",
+      "node_type": "CAUSE",
+      "description": "지역별로 돌봄 인프라·인력 분포가 고르지 않아 서비스가 닿지 않는 지역이 생기는 문제.",
+      "reference_chips": [
+        {
+          "title": "어디가 부족한 지 정밀하게 찾았다데이터 기반 지역맞춤형 통합돌봄 본격 가동",
+          "source_type": "부처 보도자료",
+          "org": "보건복지부",
+          "date": "2026-10-13",
+          "url": "https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1492210&tag=&nPage=1",
+          "license": "공공누리 1유형",
+          "directness": "direct",
+          "category": null
+        }
+      ]
+    },
+    {
+      "id": "E01",
+      "label": "고독사",
+      "node_type": "IMPACT",
+      "description": "주변과 단절된 채 홀로 임종하고 뒤늦게 발견되는 죽음.",
+      "reference_chips": [
+        {
+          "title": "“AI 응용제품, 1~2년 내 시장으로 달린다” AX-Sprint 229개 제품·서비스 선정",
+          "source_type": "부처 보도자료",
+          "org": "과학기술정보통신부",
+          "date": "2026-06-19",
+          "url": "https://www.msit.go.kr/bbs/view.do?sCode=user&mId=307&mPid=208&bbsSeqNo=94&nttSeqNo=3187454",
+          "license": "공공누리 1유형",
+          "directness": "direct",
+          "category": null
+        },
+        {
+          "title": "[보도참고] 위기를 기회로 바꾸는 새로운 해법, 복지부와 과기정통부 “AI 돌봄기술 전주기 지원” 본격 시동",
+          "source_type": "부처 보도자료",
+          "org": "과학기술정보통신부",
+          "date": "2026-04-16",
+          "url": "https://www.msit.go.kr/bbs/view.do?sCode=user&mId=307&mPid=208&bbsSeqNo=94&nttSeqNo=3187170",
+          "license": "공공누리 1유형",
+          "directness": "direct",
+          "category": "정책"
+        },
+        {
+          "title": "AI의 도움으로 24시간 끊김없는 돌봄, 더 쉽게 누리는 복지, 사람에 집중하는 돌봄 만든다",
+          "source_type": "부처 보도자료",
+          "org": "보건복지부",
+          "date": "2026-10-06",
+          "url": "https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1492156&tag=&nPage=1",
+          "license": "공공누리 1유형",
+          "directness": "direct",
+          "category": "정책"
+        },
+        {
+          "title": "AI로 만들어가는 미래 복지·돌봄혁신계획 구체화",
+          "source_type": "부처 보도자료",
+          "org": "보건복지부",
+          "date": "2026-06-25",
+          "url": "https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1491016&tag=&nPage=3",
+          "license": "공공누리 1유형",
+          "directness": "direct",
+          "category": "정책"
+        },
+        {
+          "title": "국민 체감 높이는복지·돌봄 분야 AI 신속 상용화 본격 시동",
+          "source_type": "부처 보도자료",
+          "org": "보건복지부",
+          "date": "2026-03-25",
+          "url": "https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1489785&tag=&nPage=5",
+          "license": "공공누리 1유형",
+          "directness": "direct",
+          "category": "정책"
+        }
+      ]
+    },
+    {
+      "id": "E02",
+      "label": "응급 대응 지연",
+      "node_type": "IMPACT",
+      "description": "낙상·발작 등 응급 상황을 제때 알아채지 못해 대응이 늦어지는 문제.",
+      "reference_chips": [
+        {
+          "title": "“AI 응용제품, 1~2년 내 시장으로 달린다” AX-Sprint 229개 제품·서비스 선정",
+          "source_type": "부처 보도자료",
+          "org": "과학기술정보통신부",
+          "date": "2026-06-19",
+          "url": "https://www.msit.go.kr/bbs/view.do?sCode=user&mId=307&mPid=208&bbsSeqNo=94&nttSeqNo=3187454",
+          "license": "공공누리 1유형",
+          "directness": "direct",
+          "category": null
+        },
+        {
+          "title": "[보도참고] 위기를 기회로 바꾸는 새로운 해법, 복지부와 과기정통부 “AI 돌봄기술 전주기 지원” 본격 시동",
+          "source_type": "부처 보도자료",
+          "org": "과학기술정보통신부",
+          "date": "2026-04-16",
+          "url": "https://www.msit.go.kr/bbs/view.do?sCode=user&mId=307&mPid=208&bbsSeqNo=94&nttSeqNo=3187170",
+          "license": "공공누리 1유형",
+          "directness": "direct",
+          "category": "정책"
+        },
+        {
+          "title": "AI의 도움으로 24시간 끊김없는 돌봄, 더 쉽게 누리는 복지, 사람에 집중하는 돌봄 만든다",
+          "source_type": "부처 보도자료",
+          "org": "보건복지부",
+          "date": "2026-10-06",
+          "url": "https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1492156&tag=&nPage=1",
+          "license": "공공누리 1유형",
+          "directness": "direct",
+          "category": "정책"
+        },
+        {
+          "title": "AI로 만들어가는 미래 복지·돌봄혁신계획 구체화",
+          "source_type": "부처 보도자료",
+          "org": "보건복지부",
+          "date": "2026-06-25",
+          "url": "https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1491016&tag=&nPage=3",
+          "license": "공공누리 1유형",
+          "directness": "direct",
+          "category": "정책"
+        }
+      ]
+    },
+    {
+      "id": "E03",
+      "label": "삶의 질·정서 저하",
+      "node_type": "IMPACT",
+      "description": "고립과 돌봄 공백으로 노인의 일상 기능과 정서적 안녕이 떨어지는 문제.",
+      "reference_chips": []
+    },
+    {
+      "id": "E04",
+      "label": "학대 사각지대",
+      "node_type": "IMPACT",
+      "description": "돌봄 현장의 감시·관리 공백으로 학대·방임이 드러나지 않는 문제.",
+      "reference_chips": []
+    },
+    {
+      "id": "E05",
+      "label": "종사자 소진·이직",
+      "node_type": "IMPACT",
+      "description": "과중한 업무와 낮은 처우로 돌봄 종사자가 지치고 현장을 떠나는 악순환.",
+      "reference_chips": []
+    },
+    {
+      "id": "E06",
+      "label": "가족 번아웃·경력단절",
+      "node_type": "IMPACT",
+      "description": "가족 돌봄자가 간병 부담으로 지치거나 일을 그만두게 되는 문제.",
+      "reference_chips": [
+        {
+          "title": "“초고령사회 간병 부담 어떻게 줄일까”국립재활원, 돌봄 로봇 정책 심포지엄 개최",
+          "source_type": "부처 보도자료",
+          "org": "보건복지부",
+          "date": "2026-06-25",
+          "url": "https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1491011&tag=&nPage=4",
+          "license": "공공누리 1유형",
+          "directness": "direct",
+          "category": "정책"
+        }
+      ]
+    },
+    {
+      "id": "E07",
+      "label": "돌봄 품질 편차",
+      "node_type": "IMPACT",
+      "description": "인력·지역·기관에 따라 받을 수 있는 돌봄의 질이 크게 달라지는 문제.",
+      "reference_chips": []
+    },
+    {
+      "id": "E08",
+      "label": "의료·요양비 증가",
+      "node_type": "IMPACT",
+      "description": "돌봄 공백이 질환 악화와 입원으로 이어지며 의료·요양 비용이 늘어나는 문제.",
+      "reference_chips": []
+    },
+    {
+      "id": "E09",
+      "label": "사회적 비용 증가",
+      "node_type": "IMPACT",
+      "description": "돌봄 공백이 생산성 손실·복지 지출 등 사회 전체 비용으로 번지는 문제.",
+      "reference_chips": []
+    },
+    {
+      "id": "E10",
+      "label": "세대 간 부담",
+      "node_type": "IMPACT",
+      "description": "부양 부담과 재정 부담이 다음 세대로 전가되는 문제.",
+      "reference_chips": []
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_C01-E08",
+      "source": "C01",
+      "target": "E08",
+      "label": "야기함"
+    },
+    {
+      "id": "e_C01-E09",
+      "source": "C01",
+      "target": "E09",
+      "label": "야기함"
+    },
+    {
+      "id": "e_C01-E10",
+      "source": "C01",
+      "target": "E10",
+      "label": "야기함"
+    },
+    {
+      "id": "e_C02-E01",
+      "source": "C02",
+      "target": "E01",
+      "label": "야기함"
+    },
+    {
+      "id": "e_C02-E02",
+      "source": "C02",
+      "target": "E02",
+      "label": "야기함"
+    },
+    {
+      "id": "e_C02-E03",
+      "source": "C02",
+      "target": "E03",
+      "label": "야기함"
+    },
+    {
+      "id": "e_C03-E02",
+      "source": "C03",
+      "target": "E02",
+      "label": "야기함"
+    },
+    {
+      "id": "e_C03-E06",
+      "source": "C03",
+      "target": "E06",
+      "label": "야기함"
+    },
+    {
+      "id": "e_C03-E08",
+      "source": "C03",
+      "target": "E08",
+      "label": "야기함"
+    },
+    {
+      "id": "e_C04-E04",
+      "source": "C04",
+      "target": "E04",
+      "label": "야기함"
+    },
+    {
+      "id": "e_C04-E05",
+      "source": "C04",
+      "target": "E05",
+      "label": "야기함"
+    },
+    {
+      "id": "e_C04-E06",
+      "source": "C04",
+      "target": "E06",
+      "label": "야기함"
+    },
+    {
+      "id": "e_C04-E07",
+      "source": "C04",
+      "target": "E07",
+      "label": "야기함"
+    },
+    {
+      "id": "e_C05-E03",
+      "source": "C05",
+      "target": "E03",
+      "label": "야기함"
+    },
+    {
+      "id": "e_C05-E06",
+      "source": "C05",
+      "target": "E06",
+      "label": "야기함"
+    },
+    {
+      "id": "e_C06-E01",
+      "source": "C06",
+      "target": "E01",
+      "label": "야기함"
+    },
+    {
+      "id": "e_C06-E02",
+      "source": "C06",
+      "target": "E02",
+      "label": "야기함"
+    },
+    {
+      "id": "e_C07-E09",
+      "source": "C07",
+      "target": "E09",
+      "label": "야기함"
+    },
+    {
+      "id": "e_C07-E10",
+      "source": "C07",
+      "target": "E10",
+      "label": "야기함"
+    },
+    {
+      "id": "e_C08-E05",
+      "source": "C08",
+      "target": "E05",
+      "label": "야기함"
+    },
+    {
+      "id": "e_C08-E07",
+      "source": "C08",
+      "target": "E07",
+      "label": "야기함"
+    },
+    {
+      "id": "e_C09-E01",
+      "source": "C09",
+      "target": "E01",
+      "label": "야기함"
+    },
+    {
+      "id": "e_C09-E02",
+      "source": "C09",
+      "target": "E02",
+      "label": "야기함"
+    },
+    {
+      "id": "e_C09-E07",
+      "source": "C09",
+      "target": "E07",
+      "label": "야기함"
+    }
+  ]
+}

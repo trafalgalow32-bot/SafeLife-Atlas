@@ -16,16 +16,26 @@ class QuadrantType(str, Enum):
 
 class ReferenceChip(BaseModel):
     title: str = Field(..., description="성과/브리프 제목")
-    source_type: str = Field(..., description="우수성과30선 / 동향브리프 / 지역의제")
+    source_type: str = Field(..., description="우수성과30선 / 동향브리프 / 지역의제 / 부처 보도자료")
     link_or_meta: Optional[str] = None
+    # 근거 칩(evidence_chips 도메인) 확장 필드 — 모니터링 원문 추적용
+    org: Optional[str] = Field(None, description="발행 기관")
+    date: Optional[str] = Field(None, description="발행일 YYYY-MM-DD")
+    url: Optional[str] = Field(None, description="원문 URL")
+    license: Optional[str] = Field(None, description="공공누리 유형")
+    directness: Optional[str] = Field(None, description="direct(직접) / indirect(간접)")
+    category: Optional[str] = Field(None, description="자료 유형 말머리(정책·사업 등)")
 
 class ProblemNode(BaseModel):
     id: str = Field(..., description="노드 고유 ID (C01, E01 등)")
     label: str = Field(..., description="세부문제명")
     node_type: NodeType
-    urgency_score: float = Field(..., description="시급성 점수 (100점 만점)")
-    tech_expectation_score: float = Field(..., description="과기해결 기대 점수 (100점 만점)")
-    quadrant: QuadrantType
+    # 분석자 점수(score 도메인, 예: 보이스피싱 파일럿). 근거 칩 도메인에선 생략.
+    urgency_score: Optional[float] = Field(None, description="시급성 점수 (100점 만점)")
+    tech_expectation_score: Optional[float] = Field(None, description="과기해결 기대 점수 (100점 만점)")
+    quadrant: Optional[QuadrantType] = None
+    # 근거 칩 판정(evidence_chips 도메인): DIRECT / INDIRECT / NO_EVIDENCE — 칩에서 서버가 계산
+    intervention: Optional[str] = None
     description: str = Field(..., description="세부문제 정의 및 상세 설명")
     reference_chips: List[ReferenceChip] = Field(default_factory=list)
     trend_keyword: Optional[str] = None
@@ -40,5 +50,8 @@ class DomainGraphResponse(BaseModel):
     domain_id: str
     domain_name: str
     total_nodes: int
+    data_source_version: Optional[str] = None
+    judgment_basis: Optional[str] = Field(None, description="score(분석자 점수) / evidence_chips(근거 칩)")
+    monitoring_note: Optional[str] = None
     nodes: List[ProblemNode]
     edges: List[ProblemEdge]
