@@ -42,6 +42,8 @@ function DomainCard({ domain }: { domain: DomainMeta }) {
 
 export default function HomePage() {
   const { items: archiveItems } = useArchive();
+  // '최근 업데이트' = 자료실 목록과 같은 기준(발행일 최신순)으로 상위 3건
+  const latestArchive = [...archiveItems].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
   return (
     <>
       <section style={{ background: '#fff', borderBottom: '1px solid #e2e8f0' }}>
@@ -83,8 +85,8 @@ export default function HomePage() {
           <Link to="/archive" style={{ fontSize: 13, fontWeight: 600, color: '#b45309', textDecoration: 'none' }}>전체 보기 →</Link>
         </div>
         <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: '4px 0' }}>
-          {archiveItems.slice(0, 3).map((item, i) => (
-            <Link key={i} to="/archive" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, padding: '14px 20px', borderBottom: i < 2 ? '1px solid #f1f5f9' : 'none', textDecoration: 'none', color: 'inherit' }}>
+          {latestArchive.map((item, i) => (
+            <Link key={item.id ?? item.title} to={item.id != null ? `/archive/${item.id}` : '/archive'} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, padding: '14px 20px', borderBottom: i < 2 ? '1px solid #f1f5f9' : 'none', textDecoration: 'none', color: 'inherit' }}>
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontWeight: 500, fontSize: 15 }}>{item.title}</div>
                 <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>{item.field} · 공공누리 {item.license}</div>
