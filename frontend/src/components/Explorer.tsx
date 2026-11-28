@@ -10,6 +10,7 @@ import { AccessibleView } from './AccessibleView';
 import { AnalyticsPanel } from './AnalyticsPanel';
 import { EvidenceChips } from './EvidenceChips';
 import { INTERVENTION_META, chipCounts } from '../types/graph';
+import { useIsNarrow } from '../hooks/useIsNarrow';
 
 // 근거 칩 도메인 범례: 판정 라벨의 뜻을 그래프 바로 위에서 풀어 준다
 const LEGEND: { key: 'DIRECT' | 'INDIRECT' | 'NO_EVIDENCE'; desc: string }[] = [
@@ -28,19 +29,6 @@ const toggleStyle = (active: boolean): CSSProperties => ({
   background: active ? '#2563eb' : '#ffffff',
   color: active ? '#ffffff' : '#475569',
 });
-
-// 좁은 화면(모바일) 감지: 인라인 스타일이라 미디어쿼리 대신 matchMedia로 분기
-const NARROW_QUERY = '(max-width: 768px)';
-function useIsNarrow(): boolean {
-  const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.matchMedia(NARROW_QUERY).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(NARROW_QUERY);
-    const onChange = () => setNarrow(mq.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
-  return narrow;
-}
 
 export function Explorer({ domainId, initialNodeId }: { domainId: string; initialNodeId?: string }) {
   const [graphData, setGraphData] = useState<DomainGraphResponse | null>(null);

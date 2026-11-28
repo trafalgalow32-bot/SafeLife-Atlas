@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useArchive } from '../api/useArchive';
 import { splitTags } from '../data/taxonomy';
+import { useIsNarrow } from '../hooks/useIsNarrow';
 
 const PAGE_SIZE = 8;
 
@@ -16,6 +17,7 @@ const chipStyle = (active: boolean, small = false): React.CSSProperties => ({
 
 export default function ArchivePage() {
   const { items, loading } = useArchive();
+  const isNarrow = useIsNarrow();
   const [field, setField] = useState('전체');
   const [area, setArea] = useState('전체');
   const [query, setQuery] = useState('');
@@ -109,13 +111,13 @@ export default function ArchivePage() {
         </div>
 
         <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, overflow: 'hidden' }}>
-          <div style={{ display: 'flex', gap: 16, padding: '12px 20px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0', fontSize: 12, fontWeight: 600, color: '#64748b' }}>
+          {!isNarrow && <div style={{ display: 'flex', gap: 16, padding: '12px 20px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0', fontSize: 12, fontWeight: 600, color: '#64748b' }}>
             <div style={{ flex: 1, minWidth: 0 }}>자료 제목</div>
             <div style={{ width: 180 }}>분야 › 영역</div>
             <div style={{ width: 110 }}>발행기관</div>
             <div style={{ width: 84 }}>발행</div>
             <div style={{ width: 84, textAlign: 'right' }}>원문</div>
-          </div>
+          </div>}
 
           {loading && items.length === 0 ? (
             <div style={{ padding: '48px 20px', textAlign: 'center', color: '#64748b', fontSize: 14 }}>
@@ -131,8 +133,32 @@ export default function ArchivePage() {
             </div>
           ) : (
             pageItems.map((item, i) => (
-              <div key={item.id ?? item.title} style={{ display: 'flex', gap: 16, alignItems: 'center', padding: '16px 20px', borderBottom: i < pageItems.length - 1 ? '1px solid #f1f5f9' : 'none' }}>
-                <div style={{ flex: 1, minWidth: 0, fontSize: 15 }}>
+              <div
+                key={item.id ?? item.title}
+                style={{
+                  display: 'flex',
+                  // 모바일: 칸 고정폭 표 대신 제목 → 태그 → 기관·날짜·원문 순으로 쌓는 카드형
+                  flexDirection: isNarrow ? 'column' : 'row',
+                  flexWrap: isNarrow ? 'nowrap' : undefined,
+                  gap: isNarrow ? 10 : 16,
+                  alignItems: isNarrow ? 'stretch' : 'center',
+                  padding: isNarrow ? '16px' : '16px 20px',
+                  borderBottom: i < pageItems.length - 1 ? '1px solid #f1f5f9' : 'none',
+                }}
+              >
+                <div
+                  style={{
+                    flex: isNarrow ? undefined : 1,
+                    minWidth: 0,
+                    fontSize: 15,
+                    lineHeight: 1.5,
+                    // 긴 제목은 2줄까지만 보이고 '…'로 축약(전체 제목은 상세 페이지)
+                    display: '-webkit-box',
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: 'vertical',
+                    overflow: 'hidden',
+                  }}
+                >
                   {item.kind && (
                     <span style={{ fontSize: 11, fontWeight: 700, color: '#b45309', marginRight: 8 }}>[{item.kind}]</span>
                   )}
@@ -144,15 +170,16 @@ export default function ArchivePage() {
                     <span style={{ fontWeight: 500 }}>{item.title}</span>
                   )}
                 </div>
-                <div style={{ width: 180, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                <div style={{ width: isNarrow ? undefined : 180, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                   <span style={{ fontSize: 11, fontWeight: 600, padding: '3px 8px', borderRadius: 6, background: '#f1f5f9', color: '#475569' }}>
                     {item.field}{item.area ? ` › ${item.area}` : ''}
                   </span>
                   <span style={{ fontSize: 11, fontWeight: 600, padding: '3px 8px', borderRadius: 6, background: '#eff6ff', color: '#1d4ed8' }}>{item.license}</span>
                 </div>
-                <div style={{ width: 110, fontSize: 13, color: '#475569' }}>{item.org}</div>
-                <div style={{ width: 84, fontSize: 13, color: '#64748b' }}>{item.date}</div>
-                <div style={{ width: 84, textAlign: 'right' }}>
+                <div style={{ display: isNarrow ? 'flex' : 'contents', alignItems: 'center', gap: 10 }}>
+                <div style={{ width: isNarrow ? undefined : 110, fontSize: 13, color: '#475569' }}>{item.org}</div>
+                <div style={{ width: isNarrow ? undefined : 84, fontSize: 13, color: '#64748b', flex: isNarrow ? 1 : undefined }}>{item.date}</div>
+                <div style={{ width: isNarrow ? undefined : 84, textAlign: 'right' }}>
                   {item.url ? (
                     <a
                       href={item.url}
@@ -166,6 +193,7 @@ export default function ArchivePage() {
                   ) : (
                     <span style={{ fontSize: 12, color: '#64748b' }}>링크 준비 중</span>
                   )}
+                </div>
                 </div>
               </div>
             ))

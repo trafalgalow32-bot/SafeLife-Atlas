@@ -1,7 +1,7 @@
 // DomainDetailPage.tsx — 도메인 상세: 사회문제 정의 블록 + 탐색기.
 
 import { useParams, useSearchParams, Link } from 'react-router-dom';
-import { getDomain } from '../data/domains';
+import { getDomain, DOMAINS } from '../data/domains';
 import { Explorer } from '../components/Explorer';
 
 export default function DomainDetailPage() {
@@ -23,6 +23,33 @@ export default function DomainDetailPage() {
       <div style={{ fontSize: 13, color: '#64748b', marginBottom: 16 }}>
         <Link to="/" style={{ color: '#64748b', textDecoration: 'none' }}>홈</Link> / 사회문제 탐색 / <span style={{ color: '#475569' }}>{domain.name}</span>
       </div>
+
+      {/* 영역 전환: 상단 메뉴는 대표 영역으로 바로 오므로, 공개 영역끼리 여기서 오간다 */}
+      <nav aria-label="탐색 영역 선택" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
+        {DOMAINS.filter((d) => d.status === 'live').map((d) => {
+          const active = d.id === domain.id;
+          return (
+            <Link
+              key={d.id}
+              to={`/domain/${d.id}`}
+              aria-current={active ? 'page' : undefined}
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 999, fontSize: 14,
+                fontWeight: active ? 700 : 500, textDecoration: 'none',
+                border: '1px solid ' + (active ? '#0f172a' : '#cbd5e1'),
+                background: active ? '#0f172a' : '#fff', color: active ? '#fff' : '#334155',
+              }}
+            >
+              {d.name}
+              {d.badge && (
+                <span style={{ fontSize: 11, fontWeight: 600, padding: '1px 7px', borderRadius: 999, background: active ? '#f59e0b' : '#f1f5f9', color: active ? '#0f172a' : '#475569' }}>
+                  {d.badge}
+                </span>
+              )}
+            </Link>
+          );
+        })}
+      </nav>
 
       {domain.estimateWarning && (
         <div
