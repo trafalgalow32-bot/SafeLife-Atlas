@@ -11,6 +11,13 @@ import { AnalyticsPanel } from './AnalyticsPanel';
 import { EvidenceChips } from './EvidenceChips';
 import { INTERVENTION_META, chipCounts } from '../types/graph';
 
+// 근거 칩 도메인 범례: 판정 라벨의 뜻을 그래프 바로 위에서 풀어 준다
+const LEGEND: { key: 'DIRECT' | 'INDIRECT' | 'NO_EVIDENCE'; desc: string }[] = [
+  { key: 'DIRECT', desc: '자료 속 기술이 이 원인·피해를 직접 겨냥' },
+  { key: 'INDIRECT', desc: '다른 효과를 거쳐 간접적으로 완화' },
+  { key: 'NO_EVIDENCE', desc: '모니터링 자료에서 아직 못 찾음' },
+];
+
 const toggleStyle = (active: boolean): CSSProperties => ({
   padding: '6px 14px',
   fontSize: 13,
@@ -78,7 +85,27 @@ export function Explorer({ domainId, initialNodeId }: { domainId: string; initia
       }}
     >
       {/* 툴바: 뷰 전환 */}
-      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '10px 14px', borderBottom: '1px solid #e2e8f0', background: '#f8fafc' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, padding: '10px 14px', borderBottom: '1px solid #e2e8f0', background: '#f8fafc' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
+          <span style={{ fontSize: 13, fontWeight: 600, color: '#334155' }}>
+            {viewMode === 'graph'
+              ? '👆 노드를 클릭하면 오른쪽에 세부 설명과 근거 자료가 열립니다.'
+              : '항목을 펼치거나 선택하면 오른쪽에 세부 설명과 근거 자료가 열립니다.'}
+          </span>
+          {graphData?.judgment_basis === 'evidence_chips' && (
+            <ul aria-label="과학기술 개입 판정 범례" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 14px', listStyle: 'none', margin: 0, padding: 0, fontSize: 12, color: '#475569' }}>
+              {LEGEND.map(({ key, desc }) => {
+                const m = INTERVENTION_META[key];
+                return (
+                  <li key={key} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                    <span aria-hidden="true" style={{ width: 12, height: 12, borderRadius: 3, background: m.bg, border: `1.5px ${m.dashed ? 'dashed' : 'solid'} ${m.border}` }} />
+                    <strong style={{ color: m.color }}>{m.short}</strong> = {desc}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
         <div role="group" aria-label="화면 표시 방식 선택" style={{ display: 'flex', gap: 8 }}>
           <button onClick={() => setViewMode('graph')} aria-pressed={viewMode === 'graph'} style={toggleStyle(viewMode === 'graph')}>
             노드 그래프 뷰

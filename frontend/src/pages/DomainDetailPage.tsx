@@ -24,6 +24,15 @@ export default function DomainDetailPage() {
         <Link to="/" style={{ color: '#64748b', textDecoration: 'none' }}>홈</Link> / 사회문제 탐색 / <span style={{ color: '#475569' }}>{domain.name}</span>
       </div>
 
+      {domain.estimateWarning && (
+        <div
+          role="note"
+          style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 12, padding: '14px 18px', marginBottom: 16, color: '#b91c1c', fontSize: 15, lineHeight: 1.6 }}
+        >
+          <strong>※ 분석자 추정값</strong> — {domain.estimateWarning}
+        </div>
+      )}
+
       <section style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: 32 }}>
         <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: '0.08em', color: '#64748b' }}>사회문제 정의</div>
         <h1 style={{ fontSize: 28, fontWeight: 700, margin: '14px 0 0' }}>{domain.name}</h1>

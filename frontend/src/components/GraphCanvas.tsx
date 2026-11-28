@@ -157,6 +157,7 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
           onNodeClick={(_, node) => onNodeClick(node.data as unknown as ProblemNodeData)}
           fitView
           fitViewOptions={{ padding: 0.15 }}
+          proOptions={{ hideAttribution: true }}
           style={{ width: '100%', height: '100%' }}
         >
           <Background variant={BackgroundVariant.Dots} gap={16} size={1} color="#cbd5e1" />

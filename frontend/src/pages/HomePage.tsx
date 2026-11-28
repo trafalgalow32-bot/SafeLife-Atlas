@@ -47,9 +47,9 @@ export default function HomePage() {
         <div style={{ maxWidth: 1200, margin: '0 auto', padding: '56px 24px' }}>
           <div style={{ maxWidth: 760 }}>
             <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: '0.08em', color: '#b45309' }}>과학기술로 해결하는 사회문제 · 사회문제해결 R&amp;D</div>
-            <h1 style={{ fontSize: 40, lineHeight: 1.2, fontWeight: 700, margin: '12px 0 0', letterSpacing: '-0.02em' }}>사회문제를 구조로 이해합니다</h1>
+            <h1 style={{ fontSize: 40, lineHeight: 1.2, fontWeight: 700, margin: '12px 0 0', letterSpacing: '-0.02em' }}>과학기술은 사회문제 해결에 어떻게 개입하는가</h1>
             <p style={{ fontSize: 17, lineHeight: 1.6, color: '#475569', margin: '16px 0 0' }}>
-              원인과 영향이 어떻게 얽혀 있는지 그래프로 보고, 공공 R&amp;D 자료로 깊이 들어갑니다. 글자가 작고 복잡한 자료도 누구나 접근할 수 있게.
+              사회문제 영역별로 원인과 영향이 어떻게 얽혀 있는지 그래프로 보고, 공공자료를 통해 과학기술과의 연관성을 살펴봅니다.
             </p>
           </div>
         </div>
