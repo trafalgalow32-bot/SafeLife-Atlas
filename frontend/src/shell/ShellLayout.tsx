@@ -6,6 +6,7 @@ const navItems = [
   { to: '/', label: '홈', end: true },
   { to: '/domain/elderly-care', label: '사회문제 탐색', end: false },
   { to: '/archive', label: '자료실', end: false },
+  { to: '/newsletter', label: '뉴스레터', end: false },
   { to: '/about', label: '소개', end: false },
 ];
 

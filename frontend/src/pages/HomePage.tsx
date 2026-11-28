@@ -3,6 +3,7 @@
 import { Link } from 'react-router-dom';
 import { DOMAINS, type DomainMeta } from '../data/domains';
 import { useArchive } from '../api/useArchive';
+import { LATEST_NEWSLETTER } from '../data/newsletters';
 
 function StatusBadge({ status }: { status: DomainMeta['status'] }) {
   if (status === 'live') {
@@ -62,6 +63,19 @@ export default function HomePage() {
           {DOMAINS.map((d) => <DomainCard key={d.id} domain={d} />)}
         </div>
       </section>
+
+      {LATEST_NEWSLETTER && (
+        <section aria-label="뉴스레터 최신호" style={{ maxWidth: 1200, margin: '0 auto', padding: '36px 24px 0' }}>
+          <Link
+            to={`/newsletter/${LATEST_NEWSLETTER.id}`}
+            style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 14px', background: '#0f172a', color: '#fff', borderRadius: 12, padding: '16px 22px', textDecoration: 'none' }}
+          >
+            <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.06em', color: '#fcd34d' }}>뉴스레터 최신호 · {LATEST_NEWSLETTER.issueLabel}</span>
+            <span style={{ fontSize: 15, fontWeight: 600, flex: '1 1 260px' }}>{LATEST_NEWSLETTER.title}</span>
+            <span style={{ fontSize: 14, fontWeight: 600, color: '#fcd34d', whiteSpace: 'nowrap' }}>읽기 →</span>
+          </Link>
+        </section>
+      )}
 
       <section style={{ maxWidth: 1200, margin: '0 auto', padding: '36px 24px 8px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12, gap: 16 }}>
