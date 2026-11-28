@@ -1,6 +1,6 @@
 // Explorer.tsx — 도메인 탐색기 (그래프/대체뷰 + 분석 패널). 기존 App 본문을 도메인별로 재사용.
 
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Zap, Target, BarChart2, Info } from 'lucide-react';
 import { fetchDomainGraph, fetchDomainAnalytics } from '../api/client';
 import type { DomainGraphResponse, ProblemNodeData } from '../types/graph';
@@ -29,6 +29,19 @@ const toggleStyle = (active: boolean): CSSProperties => ({
   color: active ? '#ffffff' : '#475569',
 });
 
+// 좁은 화면(모바일) 감지: 인라인 스타일이라 미디어쿼리 대신 matchMedia로 분기
+const NARROW_QUERY = '(max-width: 768px)';
+function useIsNarrow(): boolean {
+  const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.matchMedia(NARROW_QUERY).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(NARROW_QUERY);
+    const onChange = () => setNarrow(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  return narrow;
+}
+
 export function Explorer({ domainId, initialNodeId }: { domainId: string; initialNodeId?: string }) {
   const [graphData, setGraphData] = useState<DomainGraphResponse | null>(null);
   const [analyticsData, setAnalyticsData] = useState<DomainAnalyticsResponse | null>(null);
@@ -36,6 +49,8 @@ export function Explorer({ domainId, initialNodeId }: { domainId: string; initia
   const [viewMode, setViewMode] = useState<'graph' | 'accessible'>('graph');
   const [activeTab, setActiveTab] = useState<'analytics' | 'node'>('analytics');
   const [error, setError] = useState<string | null>(null);
+  const isNarrow = useIsNarrow();
+  const asideRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     setGraphData(null);
@@ -60,6 +75,10 @@ export function Explorer({ domainId, initialNodeId }: { domainId: string; initia
     setSelectedNode(node);
     if (node) {
       setActiveTab('node');
+      // 모바일에선 패널이 그래프 아래에 있으므로 선택 즉시 패널로 스크롤
+      if (isNarrow) {
+        requestAnimationFrame(() => asideRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+      }
     }
   };
 
@@ -76,8 +95,8 @@ export function Explorer({ domainId, initialNodeId }: { domainId: string; initia
       style={{
         display: 'flex',
         flexDirection: 'column',
-        height: '78vh',
-        minHeight: 560,
+        height: isNarrow ? 'auto' : '78vh',
+        minHeight: isNarrow ? undefined : 560,
         border: '1px solid #e2e8f0',
         borderRadius: 12,
         overflow: 'hidden',
@@ -89,8 +108,8 @@ export function Explorer({ domainId, initialNodeId }: { domainId: string; initia
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
           <span style={{ fontSize: 13, fontWeight: 600, color: '#334155' }}>
             {viewMode === 'graph'
-              ? '👆 노드를 클릭하면 오른쪽에 세부 설명과 근거 자료가 열립니다.'
-              : '항목을 펼치거나 선택하면 오른쪽에 세부 설명과 근거 자료가 열립니다.'}
+              ? `👇 노드를 클릭하면 ${isNarrow ? '아래에' : '오른쪽에'} 세부 설명과 근거 자료가 열립니다.`
+              : `항목을 펼치거나 선택하면 ${isNarrow ? '아래에' : '오른쪽에'} 세부 설명과 근거 자료가 열립니다.`}
           </span>
           {graphData?.judgment_basis === 'evidence_chips' && (
             <ul aria-label="과학기술 개입 판정 범례" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 14px', listStyle: 'none', margin: 0, padding: 0, fontSize: 12, color: '#475569' }}>
@@ -117,7 +136,7 @@ export function Explorer({ domainId, initialNodeId }: { domainId: string; initia
       </div>
 
       {/* 본문: 그래프/대체뷰 + 우측 분석 패널 */}
-      <div style={{ display: 'flex', flex: 1, position: 'relative', minHeight: 0 }}>
+      <div style={{ display: 'flex', flexDirection: isNarrow ? 'column' : 'row', flex: 1, position: 'relative', minHeight: 0 }}>
         {error && (
           <div style={{ position: 'absolute', top: 20, left: 20, zIndex: 50, background: '#fee2e2', color: '#dc2626', padding: '10px 16px', borderRadius: 6 }}>
             {error} (FastAPI 서버 상태 확인 필요)
@@ -126,11 +145,13 @@ export function Explorer({ domainId, initialNodeId }: { domainId: string; initia
 
         <main
           style={{
-            flex: 1,
+            // 모바일: 패널 아래로 쌓이므로 그래프 영역에 확정 높이를 준다(#004 재발 방지)
+            flex: isNarrow ? 'none' : 1,
+            height: isNarrow ? (viewMode === 'graph' ? '62vh' : '70vh') : undefined,
+            minHeight: isNarrow ? 380 : 0,
             display: 'flex',
             flexDirection: 'column',
             minWidth: 0,
-            minHeight: 0,
             position: 'relative',
             background: viewMode === 'graph' ? '#0b1120' : '#ffffff',
           }}
@@ -144,9 +165,18 @@ export function Explorer({ domainId, initialNodeId }: { domainId: string; initia
         </main>
 
         <aside
+          ref={asideRef}
           role="complementary"
           aria-label="문제 분석 및 세부 정보"
-          style={{ width: 380, background: '#ffffff', borderLeft: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column' }}
+          style={{
+            width: isNarrow ? '100%' : 380,
+            background: '#ffffff',
+            borderLeft: isNarrow ? 'none' : '1px solid #e2e8f0',
+            borderTop: isNarrow ? '1px solid #e2e8f0' : 'none',
+            display: 'flex',
+            flexDirection: 'column',
+            scrollMarginTop: 12,
+          }}
         >
           <div style={{ display: 'flex', borderBottom: '1px solid #e2e8f0', background: '#f8fafc' }}>
             <button

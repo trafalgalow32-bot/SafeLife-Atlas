@@ -26,12 +26,13 @@ export function ShellLayout() {
           style={{
             maxWidth: 1200,
             margin: '0 auto',
-            padding: '0 24px',
-            height: 64,
+            padding: '10px 24px',
+            minHeight: 64,
+            boxSizing: 'border-box',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: 24,
+            gap: '6px 24px',
             flexWrap: 'wrap',
           }}
         >
