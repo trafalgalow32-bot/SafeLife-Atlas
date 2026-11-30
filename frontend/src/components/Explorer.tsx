@@ -10,7 +10,7 @@ import { AccessibleView } from './AccessibleView';
 import { AnalyticsPanel } from './AnalyticsPanel';
 import { EvidenceChips } from './EvidenceChips';
 import { INTERVENTION_META, chipCounts } from '../types/graph';
-import { useIsNarrow } from '../hooks/useIsNarrow';
+import { useIsNarrow, VERY_NARROW_MAX } from '../hooks/useIsNarrow';
 
 // 근거 칩 도메인 범례: 판정 라벨의 뜻을 그래프 바로 위에서 풀어 준다
 const LEGEND: { key: 'DIRECT' | 'INDIRECT' | 'NO_EVIDENCE'; desc: string }[] = [
@@ -34,7 +34,10 @@ export function Explorer({ domainId, initialNodeId }: { domainId: string; initia
   const [graphData, setGraphData] = useState<DomainGraphResponse | null>(null);
   const [analyticsData, setAnalyticsData] = useState<DomainAnalyticsResponse | null>(null);
   const [selectedNode, setSelectedNode] = useState<ProblemNodeData | null>(null);
-  const [viewMode, setViewMode] = useState<'graph' | 'accessible'>('graph');
+  // 아주 좁은 화면(≤400px, 폴드 접은 화면 등)에선 그래프가 읽기 어려워 목록 뷰를 기본으로 연다(베타 피드백 11-30).
+  // 첫 진입 때만 정하고, 이후엔 사용자가 고른 뷰를 유지한다.
+  const isVeryNarrow = useIsNarrow(VERY_NARROW_MAX);
+  const [viewMode, setViewMode] = useState<'graph' | 'accessible'>(() => (isVeryNarrow ? 'accessible' : 'graph'));
   const [activeTab, setActiveTab] = useState<'analytics' | 'node'>('analytics');
   const [error, setError] = useState<string | null>(null);
   const isNarrow = useIsNarrow();

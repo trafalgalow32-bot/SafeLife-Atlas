@@ -156,12 +156,15 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
           nodeTypes={nodeTypes}
           onNodeClick={(_, node) => onNodeClick(node.data as unknown as ProblemNodeData)}
           fitView
-          fitViewOptions={{ padding: 0.15 }}
+          // 기본 minZoom 0.5에선 폭 400px 미만에서 그래프가 양옆으로 잘림 → 전체가 들어오도록 하한을 낮춤(베타 피드백 11-30)
+          minZoom={0.2}
+          fitViewOptions={{ padding: 0.15, minZoom: 0.2 }}
           proOptions={{ hideAttribution: true }}
           style={{ width: '100%', height: '100%' }}
         >
           <Background variant={BackgroundVariant.Dots} gap={16} size={1} color="#cbd5e1" />
-          <Controls />
+          {/* 가로 배치: 세로 4칸이 좁은 화면에서 왼쪽 아래 노드(C09)를 덮던 문제 해소(베타 피드백 11-30) */}
+          <Controls orientation="horizontal" />
         </ReactFlow>
       )}
     </div>
