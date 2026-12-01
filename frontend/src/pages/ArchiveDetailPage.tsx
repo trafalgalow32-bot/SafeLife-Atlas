@@ -107,7 +107,7 @@ export default function ArchiveDetailPage() {
             rel="noreferrer"
             style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 12, fontSize: 14, fontWeight: 600, color: '#fff', background: '#0f172a', borderRadius: 8, padding: '10px 16px', textDecoration: 'none' }}
           >
-            {item.org} 원문 보기 ↗<span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}> (새 창)</span>
+            원문 보기 ↗<span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}> ({item.org}, 새 창)</span>
           </a>
         )}
       </section>
