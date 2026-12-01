@@ -160,30 +160,6 @@ export function Explorer({ domainId, initialNodeId }: { domainId: string; initia
               })}
             </ul>
           )}
-          {groups && viewMode === 'graph' && (
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, fontSize: 12, color: '#475569' }}>
-              <span aria-live="polite">
-                {selectedNode
-                  ? `연결선: [${selectedNode.id}] ${selectedNode.label}에 이어진 선만 표시 중`
-                  : edgeMode === 'evidence'
-                    ? `연결선: 근거 있는 세부문제끼리 ${edgeStats.evidence}개 표시 중 (전체 ${edgeStats.all}개)`
-                    : `연결선: 전체 ${edgeStats.all}개 표시 중`}
-              </span>
-              <button
-                onClick={() => {
-                  if (selectedNode) {
-                    setSelectedNode(null);
-                    setActiveTab('analytics');
-                    return;
-                  }
-                  setEdgeMode((m) => (m === 'evidence' ? 'all' : 'evidence'));
-                }}
-                style={{ padding: '4px 10px', fontSize: 12, fontWeight: 600, borderRadius: 6, border: '1px solid #0f766e', background: '#ffffff', color: '#0f766e', cursor: 'pointer' }}
-              >
-                {selectedNode ? '선택 해제' : edgeMode === 'evidence' ? '전체 연결 보기' : '근거 있는 세부문제끼리 보기'}
-              </button>
-            </div>
-          )}
         </div>
         <div role="group" aria-label="화면 표시 방식 선택" style={{ display: 'flex', gap: 8 }}>
           <button onClick={() => setViewMode('graph')} aria-pressed={viewMode === 'graph'} style={toggleStyle(viewMode === 'graph')}>
@@ -216,6 +192,36 @@ export function Explorer({ domainId, initialNodeId }: { domainId: string; initia
             background: viewMode === 'graph' ? '#0b1120' : '#ffffff',
           }}
         >
+          {/* 연결선 토글: 툴바 한 줄을 줄이고 그래프 바로 위에 둔다(12-01 Gemini 리뷰: 그래프 면적 확보) */}
+          {graphData && groups && viewMode === 'graph' && (
+            <div
+              style={{
+                position: 'absolute', top: 10, left: 10, right: 10, zIndex: 5, pointerEvents: 'none',
+                display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, fontSize: 12, color: '#475569',
+              }}
+            >
+              <span aria-live="polite" style={{ background: 'rgba(255,255,255,0.92)', padding: '3px 8px', borderRadius: 6, pointerEvents: 'auto' }}>
+                {selectedNode
+                  ? `연결선: [${selectedNode.id}] ${selectedNode.label}에 이어진 선만 표시 중`
+                  : edgeMode === 'evidence'
+                    ? `연결선: 근거 있는 세부문제끼리 ${edgeStats.evidence}개 표시 중 (전체 ${edgeStats.all}개)`
+                    : `연결선: 전체 ${edgeStats.all}개 표시 중`}
+              </span>
+              <button
+                onClick={() => {
+                  if (selectedNode) {
+                    setSelectedNode(null);
+                    setActiveTab('analytics');
+                    return;
+                  }
+                  setEdgeMode((m) => (m === 'evidence' ? 'all' : 'evidence'));
+                }}
+                style={{ padding: '4px 10px', fontSize: 12, fontWeight: 600, borderRadius: 6, border: '1px solid #0f766e', background: '#ffffff', color: '#0f766e', cursor: 'pointer', pointerEvents: 'auto' }}
+              >
+                {selectedNode ? '선택 해제' : edgeMode === 'evidence' ? '전체 연결 보기' : '근거 있는 세부문제끼리 보기'}
+              </button>
+            </div>
+          )}
           {graphData &&
             (viewMode === 'graph' ? (
               <GraphCanvas
@@ -225,6 +231,13 @@ export function Explorer({ domainId, initialNodeId }: { domainId: string; initia
                 groups={groups}
                 edgeMode={edgeMode}
                 selectedId={selectedNode?.id ?? null}
+                onPaneClick={() => {
+                  // 빈 곳을 누르면 선택 해제(12-01 Gemini 리뷰: prop만 있고 연결 누락이었음)
+                  if (selectedNode) {
+                    setSelectedNode(null);
+                    setActiveTab('analytics');
+                  }
+                }}
               />
             ) : (
               <AccessibleView

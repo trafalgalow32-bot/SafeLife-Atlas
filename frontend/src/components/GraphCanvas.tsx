@@ -62,22 +62,35 @@ const nodeTypes = {
   groupBox: GroupBox,
 };
 
-// 묶음 배치 상수: 카드 폭 210(CustomProblemNode) · 카드 높이 약 62
+// 묶음 배치 상수: 카드 폭 210 · 2줄 카드 실측 높이 56~57(12-01 측정 기반 — 이전 ROW 74는 3줄 카드 76~77px보다 작아 겹쳤음)
 const CARD_W = 210;
-const ROW = 74;
-const HEADER = 32;
+const CARD_H = 57;
+const CARD_GAP = 12;
+const ROW = CARD_H + CARD_GAP;
+const HEADER = 34;
 const PAD_X = 14;
-const GROUP_GAP = 22;
+const PAD_BOTTOM = 12;
+const GROUP_GAP = 24;
 
-function getGroupedLayout(nodesData: ProblemNodeData[], groups: NodeGroup[]): Node[] {
+function getGroupedLayout(nodesData: ProblemNodeData[], groups: NodeGroup[], edgesData: ProblemEdgeData[], selectedId?: string | null): Node[] {
   const byId = new Map(nodesData.map((n) => [n.id, n]));
+  // 선택 시 그 세부문제와 이어진 칸만 선명하게, 나머지는 흐리게(12-01: 사용자 승인 — 첫 화면에는 적용 안 됨)
+  const linked = new Set<string>();
+  if (selectedId) {
+    linked.add(selectedId);
+    edgesData.forEach((e) => {
+      if (e.source === selectedId) linked.add(e.target);
+      if (e.target === selectedId) linked.add(e.source);
+    });
+  }
+  const cardData = (node: ProblemNodeData) => ({ ...node, compact: true, dimmed: !!selectedId && !linked.has(node.id) });
   const nodes: Node[] = [];
   const cursor = { CAUSE: 20, IMPACT: 20 };
   const colX = { CAUSE: 50, IMPACT: 470 };
   groups.forEach((g, gi) => {
     const members = g.ids.map((id) => byId.get(id)).filter((n): n is ProblemNodeData => !!n);
     const y = cursor[g.side];
-    const height = HEADER + members.length * ROW;
+    const height = HEADER + members.length * CARD_H + Math.max(members.length - 1, 0) * CARD_GAP + PAD_BOTTOM;
     nodes.push({
       id: `group-${gi}`,
       type: 'groupBox',
@@ -94,7 +107,7 @@ function getGroupedLayout(nodesData: ProblemNodeData[], groups: NodeGroup[]): No
         id: node.id,
         type: 'customProblem',
         position: { x: colX[g.side], y: y + HEADER + i * ROW },
-        data: { ...node },
+        data: cardData(node),
       });
     });
     cursor[g.side] = y + height + GROUP_GAP;
@@ -103,7 +116,7 @@ function getGroupedLayout(nodesData: ProblemNodeData[], groups: NodeGroup[]): No
   const placed = new Set(groups.flatMap((g) => g.ids));
   nodesData.filter((n) => !placed.has(n.id)).forEach((node) => {
     const side = node.node_type;
-    nodes.push({ id: node.id, type: 'customProblem', position: { x: colX[side], y: cursor[side] }, data: { ...node } });
+    nodes.push({ id: node.id, type: 'customProblem', position: { x: colX[side], y: cursor[side] }, data: cardData(node) });
     cursor[side] += ROW;
   });
   return nodes;
@@ -234,7 +247,10 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
 
   // 노드 배치는 데이터가 바뀔 때만 다시 계산(토글·선택 때 fitView가 흔들리지 않게)
   const legacy = useMemo(() => getStructuredLayout(nodesData, edgesData), [nodesData, edgesData]);
-  const groupedNodes = useMemo(() => (grouped ? getGroupedLayout(nodesData, groups!) : null), [grouped, nodesData, groups]);
+  const groupedNodes = useMemo(
+    () => (grouped ? getGroupedLayout(nodesData, groups!, edgesData, selectedId) : null),
+    [grouped, nodesData, groups, edgesData, selectedId]
+  );
   const groupedEdges = useMemo(
     () => (grouped ? getGroupedEdges(nodesData, edgesData, edgeMode, selectedId) : null),
     [grouped, nodesData, edgesData, edgeMode, selectedId]
