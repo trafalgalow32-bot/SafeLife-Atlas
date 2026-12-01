@@ -87,7 +87,13 @@ export default function ArchiveDetailPage() {
       <section aria-labelledby="sum-h" style={{ padding: '22px 0' }}>
         <h2 id="sum-h" style={{ fontSize: 15, fontWeight: 700, margin: '0 0 10px' }}>요약</h2>
         {item.summary ? (
-          <p style={{ fontSize: 15, lineHeight: 1.75, color: '#1e293b', margin: 0, whiteSpace: 'pre-line' }}>{item.summary}</p>
+          <>
+            <p style={{ fontSize: 15, lineHeight: 1.75, color: '#1e293b', margin: 0, whiteSpace: 'pre-line' }}>{item.summary}</p>
+            {/* 요약 작성 방식 공개(12-01 결정): 요약 먼저, 원문은 근거 — 요약은 AI 초안을 운영자가 원문과 대조해 검수한다 */}
+            <p style={{ fontSize: 12, color: '#475569', margin: '8px 0 0' }}>
+              요약 작성: AI 초안 · 운영자 원문 대조 검수
+            </p>
+          </>
         ) : (
           <p style={{ fontSize: 14, color: '#64748b', margin: 0 }}>요약이 아직 등록되지 않았습니다.</p>
         )}
