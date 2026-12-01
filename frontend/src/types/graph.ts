@@ -66,3 +66,8 @@ export function chipCounts(node: ProblemNodeData): { direct: number; indirect: n
     indirect: chips.filter((c) => c.directness === 'indirect').length,
   };
 }
+
+// 근거(직접·간접)가 하나라도 있는 세부문제인가 — 연결선 토글의 기준
+export function hasEvidence(node?: ProblemNodeData): boolean {
+  return !!node?.intervention && node.intervention !== 'NO_EVIDENCE';
+}

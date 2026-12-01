@@ -1,15 +1,17 @@
 // Explorer.tsx — 도메인 탐색기 (그래프/대체뷰 + 분석 패널). 기존 App 본문을 도메인별로 재사용.
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Zap, Target, BarChart2, Info } from 'lucide-react';
 import { fetchDomainGraph, fetchDomainAnalytics } from '../api/client';
 import type { DomainGraphResponse, ProblemNodeData } from '../types/graph';
 import type { DomainAnalyticsResponse } from '../types/analytics';
-import { GraphCanvas } from './GraphCanvas';
+import { GraphCanvas, type EdgeMode } from './GraphCanvas';
 import { AccessibleView } from './AccessibleView';
 import { AnalyticsPanel } from './AnalyticsPanel';
 import { EvidenceChips } from './EvidenceChips';
-import { INTERVENTION_META, chipCounts } from '../types/graph';
+import { INTERVENTION_META, chipCounts, hasEvidence } from '../types/graph';
+import { getDomain } from '../data/domains';
+import { useArchive, normalizeUrl } from '../api/useArchive';
 import { useIsNarrow, VERY_NARROW_MAX } from '../hooks/useIsNarrow';
 
 // 근거 칩 도메인 범례: 판정 라벨의 뜻을 그래프 바로 위에서 풀어 준다
@@ -41,6 +43,37 @@ export function Explorer({ domainId, initialNodeId }: { domainId: string; initia
   const [activeTab, setActiveTab] = useState<'analytics' | 'node'>('analytics');
   const [error, setError] = useState<string | null>(null);
   const isNarrow = useIsNarrow();
+  const domain = getDomain(domainId);
+  const groups = domain?.groups;
+  // 연결선 토글(묶음 배치 영역만): 기본 = 근거 있는 세부문제끼리, 누르면 전체(베타 피드백 12-01)
+  const [edgeMode, setEdgeMode] = useState<EdgeMode>('evidence');
+
+  // 근거 칩 ↔ 자료실 게시글 짝짓기(원문 URL 기준). 짝이 있으면 칩이 '요약 먼저'(게시글)로, 없으면 원문으로.
+  const { items: archiveItems } = useArchive();
+  const archiveIdByUrl = useMemo(() => {
+    const m = new Map<string, number>();
+    archiveItems.forEach((a) => {
+      if (a.id != null && a.url) m.set(normalizeUrl(a.url), a.id);
+    });
+    return m;
+  }, [archiveItems]);
+
+  // 연결선 통계(토글 옆 안내 문구)
+  const edgeStats = useMemo(() => {
+    if (!graphData) return { evidence: 0, all: 0 };
+    const byId = new Map(graphData.nodes.map((n) => [n.id, n]));
+    const evidence = graphData.edges.filter((e) => hasEvidence(byId.get(e.source)) && hasEvidence(byId.get(e.target))).length;
+    return { evidence, all: graphData.edges.length };
+  }, [graphData]);
+
+  // 선택한 세부문제와 이어진 세부문제(원인이면 영향, 영향이면 원인)
+  const connectedNodes = useMemo(() => {
+    if (!graphData || !selectedNode) return [];
+    const ids = graphData.edges
+      .filter((e) => e.source === selectedNode.id || e.target === selectedNode.id)
+      .map((e) => (e.source === selectedNode.id ? e.target : e.source));
+    return graphData.nodes.filter((n) => ids.includes(n.id));
+  }, [graphData, selectedNode]);
   const asideRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -94,12 +127,24 @@ export function Explorer({ domainId, initialNodeId }: { domainId: string; initia
         background: '#ffffff',
       }}
     >
+      {/* 결론 먼저: 이 그래프가 말하는 것(대표 영역) */}
+      {domain?.headline && (
+        <div style={{ padding: '12px 16px', borderBottom: '1px solid #e2e8f0', background: '#ffffff' }}>
+          <p style={{ margin: 0, padding: '2px 0 2px 12px', borderLeft: '3px solid #0f766e', fontSize: 15, fontWeight: 600, color: '#0f172a', lineHeight: 1.6 }}>
+            {domain.headline}
+          </p>
+          {domain.headlineNote && (
+            <p style={{ margin: '4px 0 0 15px', fontSize: 12, color: '#475569' }}>{domain.headlineNote}</p>
+          )}
+        </div>
+      )}
+
       {/* 툴바: 뷰 전환 */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, padding: '10px 14px', borderBottom: '1px solid #e2e8f0', background: '#f8fafc' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
           <span style={{ fontSize: 13, fontWeight: 600, color: '#334155' }}>
             {viewMode === 'graph'
-              ? `👇 노드를 클릭하면 ${isNarrow ? '아래에' : '오른쪽에'} 세부 설명과 근거 자료가 열립니다.`
+              ? `👇 세부문제 칸을 누르면 ${isNarrow ? '아래에' : '오른쪽에'} 세부 설명과 근거 자료가 열립니다.`
               : `항목을 펼치거나 선택하면 ${isNarrow ? '아래에' : '오른쪽에'} 세부 설명과 근거 자료가 열립니다.`}
           </span>
           {graphData?.judgment_basis === 'evidence_chips' && (
@@ -115,13 +160,37 @@ export function Explorer({ domainId, initialNodeId }: { domainId: string; initia
               })}
             </ul>
           )}
+          {groups && viewMode === 'graph' && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, fontSize: 12, color: '#475569' }}>
+              <span aria-live="polite">
+                {selectedNode
+                  ? `연결선: [${selectedNode.id}] ${selectedNode.label}에 이어진 선만 표시 중`
+                  : edgeMode === 'evidence'
+                    ? `연결선: 근거 있는 세부문제끼리 ${edgeStats.evidence}개 표시 중 (전체 ${edgeStats.all}개)`
+                    : `연결선: 전체 ${edgeStats.all}개 표시 중`}
+              </span>
+              <button
+                onClick={() => {
+                  if (selectedNode) {
+                    setSelectedNode(null);
+                    setActiveTab('analytics');
+                    return;
+                  }
+                  setEdgeMode((m) => (m === 'evidence' ? 'all' : 'evidence'));
+                }}
+                style={{ padding: '4px 10px', fontSize: 12, fontWeight: 600, borderRadius: 6, border: '1px solid #0f766e', background: '#ffffff', color: '#0f766e', cursor: 'pointer' }}
+              >
+                {selectedNode ? '선택 해제' : edgeMode === 'evidence' ? '전체 연결 보기' : '근거 있는 세부문제끼리 보기'}
+              </button>
+            </div>
+          )}
         </div>
         <div role="group" aria-label="화면 표시 방식 선택" style={{ display: 'flex', gap: 8 }}>
           <button onClick={() => setViewMode('graph')} aria-pressed={viewMode === 'graph'} style={toggleStyle(viewMode === 'graph')}>
-            노드 그래프 뷰
+            그래프로 보기
           </button>
           <button onClick={() => setViewMode('accessible')} aria-pressed={viewMode === 'accessible'} style={toggleStyle(viewMode === 'accessible')}>
-            접근성 목록 뷰 (텍스트)
+            목록으로 보기 (텍스트)
           </button>
         </div>
       </div>
@@ -149,9 +218,22 @@ export function Explorer({ domainId, initialNodeId }: { domainId: string; initia
         >
           {graphData &&
             (viewMode === 'graph' ? (
-              <GraphCanvas nodesData={graphData.nodes} edgesData={graphData.edges} onNodeClick={handleSelectNode} />
+              <GraphCanvas
+                nodesData={graphData.nodes}
+                edgesData={graphData.edges}
+                onNodeClick={handleSelectNode}
+                groups={groups}
+                edgeMode={edgeMode}
+                selectedId={selectedNode?.id ?? null}
+              />
             ) : (
-              <AccessibleView nodesData={graphData.nodes} edgesData={graphData.edges} onSelectNode={handleSelectNode} />
+              <AccessibleView
+                nodesData={graphData.nodes}
+                edgesData={graphData.edges}
+                onSelectNode={handleSelectNode}
+                groups={groups}
+                archiveIdByUrl={archiveIdByUrl}
+              />
             ))}
         </main>
 
@@ -231,6 +313,38 @@ export function Explorer({ domainId, initialNodeId }: { domainId: string; initia
                     {selectedNode.description}
                   </p>
 
+                  {/* 그래프의 선을 글로도: 이어진 세부문제(베타 피드백 12-01 — 그래프와 글 설명의 연결) */}
+                  {connectedNodes.length > 0 && (
+                    <div style={{ marginBottom: 16 }}>
+                      <strong style={{ fontSize: 13, color: '#0f172a', display: 'block', marginBottom: 6 }}>
+                        {selectedNode.node_type === 'CAUSE' ? '이 원인이 이어지는 영향' : '이 영향을 낳는 원인'} ({connectedNodes.length})
+                      </strong>
+                      <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                        {connectedNodes.map((n) => {
+                          const m = n.intervention ? INTERVENTION_META[n.intervention] : null;
+                          return (
+                            <li key={n.id}>
+                              <button
+                                onClick={() => handleSelectNode(n)}
+                                style={{
+                                  width: '100%', textAlign: 'left', padding: '7px 10px', borderRadius: 6, cursor: 'pointer',
+                                  background: '#ffffff', border: `1px ${m?.dashed ? 'dashed' : 'solid'} ${m ? m.border : '#cbd5e1'}`,
+                                  fontSize: 13, color: '#0f172a', display: 'flex', justifyContent: 'space-between', gap: 8,
+                                }}
+                              >
+                                <span>[{n.id}] {n.label}</span>
+                                {m && <span style={{ fontSize: 11, fontWeight: 700, color: m.color, whiteSpace: 'nowrap' }}>{m.short}</span>}
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                      <p style={{ fontSize: 11, color: '#64748b', margin: '6px 0 0' }}>
+                        연결은 보고서의 원인·영향 분류를 바탕으로 한 분석자 추론입니다.
+                      </p>
+                    </div>
+                  )}
+
                   {selectedNode.trend_keyword && (
                     <div style={{ marginBottom: 16, padding: '8px 10px', background: '#eff6ff', borderRadius: 6, border: '1px solid #bfdbfe' }}>
                       <span style={{ fontSize: 11, color: '#1e40af', fontWeight: 600, display: 'block', marginBottom: 2 }}>
@@ -286,10 +400,10 @@ export function Explorer({ domainId, initialNodeId }: { domainId: string; initia
                   {selectedNode.reference_chips && selectedNode.reference_chips.length > 0 && (
                     <div style={{ marginTop: 20 }}>
                       <strong style={{ fontSize: 13, color: '#0f172a', display: 'block', marginBottom: 8 }}>
-                        {selectedNode.intervention ? '근거 자료 (부처 보도자료 원문)' : '관련 성과 및 브리프 레퍼런스'}
+                        {selectedNode.intervention ? '근거 자료 (부처 보도자료)' : '관련 성과 및 브리프 레퍼런스'}
                       </strong>
                       {selectedNode.intervention ? (
-                        <EvidenceChips chips={selectedNode.reference_chips} />
+                        <EvidenceChips chips={selectedNode.reference_chips} archiveIdByUrl={archiveIdByUrl} />
                       ) : (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                           {selectedNode.reference_chips.map((chip, idx) => (
@@ -305,7 +419,7 @@ export function Explorer({ domainId, initialNodeId }: { domainId: string; initia
                 </div>
               ) : (
                 <div style={{ textAlign: 'center', color: '#64748b', marginTop: 60, fontSize: 13 }}>
-                  그래프 캔버스에서 확인하고자 하는 세부문제 노드를 선택해주세요.
+                  그래프 캔버스에서 확인하고 싶은 세부문제를 선택해 주세요.
                 </div>
               ))}
           </div>

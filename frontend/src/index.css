@@ -3,6 +3,9 @@
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
   color-scheme: light dark;
+  /* 한글이 단어 중간에서 줄바꿈되지 않게(베타 피드백 12-01: '이/를', '대/응' 끊김). 긴 URL 등은 넘치지 않게 강제 줄바꿈 허용 */
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 *,

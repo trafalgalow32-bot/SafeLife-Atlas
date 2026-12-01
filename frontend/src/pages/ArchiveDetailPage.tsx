@@ -121,9 +121,9 @@ export default function ArchiveDetailPage() {
 
       {nodes.length > 0 && (
         <section aria-labelledby="node-h" style={{ padding: '18px 0', borderTop: '1px solid #f1f5f9' }}>
-          <h2 id="node-h" style={{ fontSize: 15, fontWeight: 700, margin: '0 0 6px' }}>이 자료가 근거가 된 노드</h2>
+          <h2 id="node-h" style={{ fontSize: 15, fontWeight: 700, margin: '0 0 6px' }}>이 자료가 근거가 된 세부문제</h2>
           <p style={{ fontSize: 13, color: '#475569', margin: '0 0 12px' }}>
-            탐색기에서 이 자료는 아래 원인·영향 노드의 ‘기술 개입 근거’로 쓰였습니다.
+            탐색기에서 이 자료는 아래 원인·영향 세부문제의 ‘기술 개입 근거’로 쓰였습니다.
           </p>
           <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 8 }}>
             {nodes.map((n) => {

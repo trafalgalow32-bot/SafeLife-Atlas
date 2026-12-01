@@ -32,3 +32,8 @@ export function useArchive() {
 
   return { items, loading, error };
 }
+
+// 원문 URL 비교용 정규화(앞뒤 공백·프로토콜·끝 슬래시·대소문자 차이 무시) — 탐색기 근거 칩 ↔ 자료실 게시글 짝짓기
+export function normalizeUrl(url?: string | null): string {
+  return (url ?? '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '').toLowerCase();
+}

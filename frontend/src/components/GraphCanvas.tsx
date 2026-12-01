@@ -11,18 +11,137 @@ import {
   MarkerType,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import type { ProblemNodeData, ProblemEdgeData } from '../types/graph';
+import { hasEvidence, type ProblemNodeData, type ProblemEdgeData } from '../types/graph';
+import type { NodeGroup } from '../data/domains';
 import { CustomProblemNode } from './CustomProblemNode';
+
+export type EdgeMode = 'evidence' | 'all';
 
 interface GraphCanvasProps {
   nodesData: ProblemNodeData[];
   edgesData: ProblemEdgeData[];
   onNodeClick: (node: ProblemNodeData) => void;
+  // 묶음 배치(대표 영역). 없으면 기존 좌우 배치(파일럿) 그대로.
+  groups?: NodeGroup[];
+  edgeMode?: EdgeMode;
+  selectedId?: string | null;
+  onPaneClick?: () => void;
 }
+
+// 묶음 상자: 원본 KISTEP 문제트리의 분류(수요 폭증·공급 부족…)를 화면에 되살린다.
+// 제목 옆 '근거 n/m'으로 어느 묶음이 비었는지 한눈에 보이게 한다(베타 피드백 12-01: 과제1 직관성).
+type GroupBoxData = { label: string; side: 'CAUSE' | 'IMPACT'; found: number; total: number; width: number; height: number };
+const GroupBox: React.FC<{ data: GroupBoxData }> = ({ data }) => (
+  <div
+    style={{
+      width: data.width,
+      height: data.height,
+      background: '#ffffff',
+      border: '1.5px dashed #cbd5e1',
+      borderRadius: 12,
+      boxSizing: 'border-box',
+      padding: '7px 12px',
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start',
+      fontFamily: 'sans-serif',
+      pointerEvents: 'none',
+    }}
+  >
+    <span style={{ fontSize: 12, fontWeight: 700, color: '#334155' }}>
+      {data.side === 'CAUSE' ? '원인' : '영향'} · {data.label}
+    </span>
+    <span style={{ fontSize: 12, fontWeight: 700, color: data.found > 0 ? '#0f766e' : '#64748b' }}>
+      근거 {data.found}/{data.total}
+    </span>
+  </div>
+);
 
 const nodeTypes = {
   customProblem: CustomProblemNode,
+  groupBox: GroupBox,
 };
+
+// 묶음 배치 상수: 카드 폭 210(CustomProblemNode) · 카드 높이 약 62
+const CARD_W = 210;
+const ROW = 74;
+const HEADER = 32;
+const PAD_X = 14;
+const GROUP_GAP = 22;
+
+function getGroupedLayout(nodesData: ProblemNodeData[], groups: NodeGroup[]): Node[] {
+  const byId = new Map(nodesData.map((n) => [n.id, n]));
+  const nodes: Node[] = [];
+  const cursor = { CAUSE: 20, IMPACT: 20 };
+  const colX = { CAUSE: 50, IMPACT: 470 };
+  groups.forEach((g, gi) => {
+    const members = g.ids.map((id) => byId.get(id)).filter((n): n is ProblemNodeData => !!n);
+    const y = cursor[g.side];
+    const height = HEADER + members.length * ROW;
+    nodes.push({
+      id: `group-${gi}`,
+      type: 'groupBox',
+      position: { x: colX[g.side] - PAD_X, y },
+      data: { label: g.label, side: g.side, found: members.filter(hasEvidence).length, total: members.length, width: CARD_W + PAD_X * 2, height },
+      selectable: false,
+      draggable: false,
+      focusable: false,
+      connectable: false,
+      zIndex: -1,
+    });
+    members.forEach((node, i) => {
+      nodes.push({
+        id: node.id,
+        type: 'customProblem',
+        position: { x: colX[g.side], y: y + HEADER + i * ROW },
+        data: { ...node },
+      });
+    });
+    cursor[g.side] = y + height + GROUP_GAP;
+  });
+  // 묶음에 없는 세부문제가 있으면 맨 아래에 이어 붙인다(데이터 누락 방어)
+  const placed = new Set(groups.flatMap((g) => g.ids));
+  nodesData.filter((n) => !placed.has(n.id)).forEach((node) => {
+    const side = node.node_type;
+    nodes.push({ id: node.id, type: 'customProblem', position: { x: colX[side], y: cursor[side] }, data: { ...node } });
+    cursor[side] += ROW;
+  });
+  return nodes;
+}
+
+// 연결선: 기본은 '근거 있는 세부문제끼리'(양 끝 모두 근거), 토글로 전체, 세부문제를 고르면 그 연결만.
+// 선 자체는 분석자 추론 레이어 — 근거가 있는 건 양 끝의 세부문제다.
+function getGroupedEdges(nodesData: ProblemNodeData[], edgesData: ProblemEdgeData[], mode: EdgeMode, selectedId?: string | null): Edge[] {
+  const byId = new Map(nodesData.map((n) => [n.id, n]));
+  const TEAL = '#0f766e';
+  const GRAY = '#94a3b8';
+  return edgesData
+    .map((edge, index) => {
+      const both = hasEvidence(byId.get(edge.source)) && hasEvidence(byId.get(edge.target));
+      let visible: boolean;
+      let strong: boolean;
+      if (selectedId) {
+        visible = edge.source === selectedId || edge.target === selectedId;
+        strong = visible;
+      } else if (mode === 'all') {
+        visible = true;
+        strong = both;
+      } else {
+        visible = both;
+        strong = both;
+      }
+      if (!visible) return null;
+      const color = strong ? TEAL : GRAY;
+      return {
+        id: `edge-${edge.source}-${edge.target}-${index}`,
+        source: edge.source,
+        target: edge.target,
+        style: { stroke: color, strokeWidth: strong ? 2 : 1.2 },
+        markerEnd: { type: MarkerType.ArrowClosed, color },
+      } as Edge;
+    })
+    .filter((e): e is Edge => e !== null);
+}
 
 // 좌/우 분리 및 2열 계층 그리드 좌표 수식
 function getStructuredLayout(
@@ -103,14 +222,25 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
   nodesData,
   edgesData,
   onNodeClick,
+  groups,
+  edgeMode = 'evidence',
+  selectedId,
+  onPaneClick,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isReady, setIsReady] = useState<boolean>(false);
 
-  const { nodes, edges } = useMemo(
-    () => getStructuredLayout(nodesData, edgesData),
-    [nodesData, edgesData]
+  const grouped = !!groups && groups.length > 0;
+
+  // 노드 배치는 데이터가 바뀔 때만 다시 계산(토글·선택 때 fitView가 흔들리지 않게)
+  const legacy = useMemo(() => getStructuredLayout(nodesData, edgesData), [nodesData, edgesData]);
+  const groupedNodes = useMemo(() => (grouped ? getGroupedLayout(nodesData, groups!) : null), [grouped, nodesData, groups]);
+  const groupedEdges = useMemo(
+    () => (grouped ? getGroupedEdges(nodesData, edgesData, edgeMode, selectedId) : null),
+    [grouped, nodesData, edgesData, edgeMode, selectedId]
   );
+  const nodes = groupedNodes ?? legacy.nodes;
+  const edges = groupedEdges ?? legacy.edges;
 
   // 브라우저 리플로우(Reflow) 완료 후 부모 실제 픽셀(크기 > 0) 확정 시점에 ReactFlow 마운트
   useEffect(() => {
@@ -154,7 +284,11 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
           nodes={nodes}
           edges={edges}
           nodeTypes={nodeTypes}
-          onNodeClick={(_, node) => onNodeClick(node.data as unknown as ProblemNodeData)}
+          onNodeClick={(_, node) => {
+            if (node.type === 'groupBox') return;
+            onNodeClick(node.data as unknown as ProblemNodeData);
+          }}
+          onPaneClick={onPaneClick}
           fitView
           // 기본 minZoom 0.5에선 폭 400px 미만에서 그래프가 양옆으로 잘림 → 전체가 들어오도록 하한을 낮춤(베타 피드백 11-30)
           minZoom={0.2}

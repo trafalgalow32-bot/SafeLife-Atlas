@@ -42,7 +42,7 @@ const EvidencePanel: React.FC<AnalyticsPanelProps> = ({ analytics, onSelectNodeB
             <FileSearch size={14} color="#0369a1" aria-hidden="true" />
             과학기술 개입 근거 분포
           </strong>
-          <span style={{ fontSize: '11px', color: '#64748b' }}>총 {analytics.total_nodes}개 노드</span>
+          <span style={{ fontSize: '11px', color: '#64748b' }}>총 {analytics.total_nodes}개 세부문제</span>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '6px' }}>
           {(['DIRECT', 'INDIRECT', 'NO_EVIDENCE'] as const).map((k) => (
@@ -59,7 +59,7 @@ const EvidencePanel: React.FC<AnalyticsPanelProps> = ({ analytics, onSelectNodeB
 
       {/* 2. 근거가 모인 노드 */}
       <section>
-        <strong style={{ color: '#0f172a', fontSize: '13px', display: 'block', marginBottom: '8px' }}>근거가 모인 노드</strong>
+        <strong style={{ color: '#0f172a', fontSize: '13px', display: 'block', marginBottom: '8px' }}>근거가 모인 세부문제</strong>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
           {covered.map((n) =>
             rowButton(
@@ -77,12 +77,12 @@ const EvidencePanel: React.FC<AnalyticsPanelProps> = ({ analytics, onSelectNodeB
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
           <strong style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#0f172a', fontSize: '13px' }}>
             <AlertTriangle size={14} color="#b45309" aria-hidden="true" />
-            근거 미발견 노드 (해결 갭 후보)
+            근거 미발견 세부문제 (해결 갭 후보)
           </strong>
           <span style={{ fontSize: '11px', color: '#64748b' }}>{gaps.length}개</span>
         </div>
         <p style={{ margin: '0 0 8px', fontSize: '11px', color: '#64748b', lineHeight: 1.5 }}>
-          모니터링 자료에서 기술 개입 근거를 아직 찾지 못한 노드입니다. 기술 개입이 없다는 뜻은 아닙니다.
+          모니터링 자료에서 기술 개입 근거를 아직 찾지 못한 세부문제입니다. 기술 개입이 없다는 뜻은 아닙니다.
         </p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
           {gaps.map((n) => rowButton(n, <span style={{ color: '#64748b', whiteSpace: 'nowrap' }}>{n.node_type === 'CAUSE' ? '원인' : '영향'}</span>))}
@@ -102,7 +102,7 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({ analytics, onSel
       <section style={{ background: '#f8fafc', padding: '14px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
           <strong style={{ fontSize: '13px', color: '#0f172a' }}>도메인 체감 지표 요약</strong>
-          <span style={{ fontSize: '11px', color: '#64748b' }}>총 {analytics.total_nodes}개 노드</span>
+          <span style={{ fontSize: '11px', color: '#64748b' }}>총 {analytics.total_nodes}개 세부문제</span>
         </div>
         <p style={{ margin: '0 0 10px', fontSize: '11px', color: '#64748b', lineHeight: 1.5 }}>
           아래 점수는 분석자 추정값으로, 근거 자료로 검증되지 않았습니다(파일럿).
@@ -130,7 +130,7 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({ analytics, onSel
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
           <strong style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#0f172a', fontSize: '13px' }}>
             <AlertTriangle size={14} color="#b45309" aria-hidden="true" />
-            해결 갭(Gap) 우선 노드
+            해결 갭(Gap) 우선 세부문제
           </strong>
           <span style={{ fontSize: '10px', color: '#64748b' }}>시급성 - 과기기대</span>
         </div>
@@ -184,7 +184,7 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({ analytics, onSel
           {Object.entries(analytics.quadrant_distribution).map(([qKey, qData]) => (
             <div key={qKey} style={{ background: '#f8fafc', padding: '8px', borderRadius: '6px', border: '1px solid #e2e8f0' }}>
               <span style={{ fontSize: '11px', color: '#64748b', display: 'block' }}>{qKey}</span>
-              <strong style={{ fontSize: '13px', color: '#0f172a' }}>{qData.count}개 노드</strong>
+              <strong style={{ fontSize: '13px', color: '#0f172a' }}>{qData.count}개 세부문제</strong>
             </div>
           ))}
         </div>
