@@ -7,7 +7,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { MapPin, TriangleAlert, Stethoscope } from 'lucide-react';
+import { MapPin, TriangleAlert, Stethoscope, Clock, House, Cpu, CalendarRange, Layers, Bot, Users } from 'lucide-react';
 import { useArchive, normalizeUrl } from '../api/useArchive';
 import { fetchDomainGraph } from '../api/client';
 import { AREA_DOMAIN, parseNodeIds, splitTags } from '../data/taxonomy';
@@ -43,7 +43,10 @@ function renderRich(text: string): ReactNode[] {
   return out;
 }
 
-const FIGURE_ICON = { map: MapPin, alert: TriangleAlert, clinic: Stethoscope };
+const FIGURE_ICON = {
+  map: MapPin, alert: TriangleAlert, clinic: Stethoscope, clock: Clock, home: House,
+  cpu: Cpu, calendar: CalendarRange, layers: Layers, robot: Bot, users: Users,
+};
 
 function FigureStrip({ figures, source }: { figures: KeyFigure[]; source?: string }) {
   return (
