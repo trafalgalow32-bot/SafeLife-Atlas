@@ -12,7 +12,7 @@ export default function NewsletterListPage() {
           공공자료를 읽기 쉬운 글로
         </h1>
         <p style={{ fontSize: 16, lineHeight: 1.7, color: '#475569', margin: '14px 0 0' }}>
-          자료실에 모은 부처 보도자료 가운데 주제를 골라, 과학기술이 사회문제에 어떻게 닿아 있는지 풀어 씁니다. 모든 글은 원문과 대조해 검수한 뒤 발행합니다.
+          자료실에 모은 부처 보도자료를 주제별로 엮어, 한 가지 질문에 흐름 · 데이터 · 근거 지도로 답합니다. 자료 하나하나의 요약은 자료실에서, 여러 자료를 엮은 해석은 뉴스레터에서 볼 수 있어요. 모든 글은 원문과 대조해 검수한 뒤 발행합니다.
         </p>
       </div>
 
@@ -26,7 +26,7 @@ export default function NewsletterListPage() {
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', fontSize: 13, color: '#64748b' }}>
                 <span style={{ fontWeight: 600, color: '#334155' }}>{n.issueLabel}</span>
                 <span style={{ fontSize: 11, fontWeight: 600, padding: '3px 8px', borderRadius: 6, background: '#f1f5f9', color: '#475569' }}>{n.areaLabel}</span>
-                <span>기사 {n.articles.length}편</span>
+                <span>자료 {n.timeline.rows.reduce((k, r) => k + (r.also ? 2 : 1), 0)}건 엮음</span>
               </div>
               <div style={{ fontSize: 20, fontWeight: 700, color: '#0f172a', lineHeight: 1.4 }}>
                 {n.title} {n.titleEmoji && <span aria-hidden="true">{n.titleEmoji}</span>}
