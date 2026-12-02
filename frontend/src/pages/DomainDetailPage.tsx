@@ -65,6 +65,16 @@ export default function DomainDetailPage() {
         <h1 style={{ fontSize: 28, fontWeight: 700, margin: '14px 0 0' }}>{domain.name}</h1>
         <p style={{ fontSize: 16, lineHeight: 1.7, color: '#334155', margin: '12px 0 0', maxWidth: 780 }}>{domain.definition}</p>
 
+        {domain.officialDef && (
+          <figure style={{ margin: '20px 0 0', maxWidth: 780, background: '#f8fafc', borderLeft: '3px solid #cbd5e1', borderRadius: 8, padding: '12px 16px' }}>
+            <div style={{ fontSize: 12, fontWeight: 600, color: '#64748b' }}>공식 영역 정의 · {domain.officialDef.area}</div>
+            <blockquote style={{ margin: '6px 0 0', fontSize: 14.5, lineHeight: 1.65, color: '#334155' }}>{domain.officialDef.text}</blockquote>
+            <figcaption style={{ fontSize: 12, color: '#64748b', marginTop: 6 }}>
+              출처: 관계부처 합동, 「제3차 과학기술 기반 사회문제해결 종합계획(2023~2027)」 별첨4 43개 사회문제 영역 개요
+            </figcaption>
+          </figure>
+        )}
+
         {domain.metrics && domain.metrics.length > 0 && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12, marginTop: 24 }}>
             {domain.metrics.map((m) => (

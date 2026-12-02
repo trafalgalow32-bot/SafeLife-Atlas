@@ -52,7 +52,7 @@ export default function HomePage() {
             <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: '0.08em', color: '#b45309' }}>과학기술로 해결하는 사회문제 · 사회문제해결 R&amp;D</div>
             <h1 style={{ fontSize: 40, lineHeight: 1.2, fontWeight: 700, margin: '12px 0 0', letterSpacing: '-0.02em' }}>과학기술은 사회문제 해결에 어떻게 개입하는가</h1>
             <p style={{ fontSize: 17, lineHeight: 1.6, color: '#475569', margin: '16px 0 0' }}>
-              사회문제 영역별로 원인과 영향이 어떻게 얽혀 있는지 그래프로 보고, 공공자료를 통해 과학기술과의 연관성을 살펴봅니다.
+              사회문제 영역별로 인과 관계를 그래프로 보고, 공공자료를 통해 과학기술과의 연관성을 살펴봅니다.
             </p>
           </div>
         </div>
@@ -87,10 +87,7 @@ export default function HomePage() {
         <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: '4px 0' }}>
           {latestArchive.map((item, i) => (
             <Link key={item.id ?? item.title} to={item.id != null ? `/archive/${item.id}` : '/archive'} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, padding: '14px 20px', borderBottom: i < 2 ? '1px solid #f1f5f9' : 'none', textDecoration: 'none', color: 'inherit' }}>
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontWeight: 500, fontSize: 15 }}>{item.title}</div>
-                <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>{item.field} · 공공누리 {item.license}</div>
-              </div>
+              <div style={{ minWidth: 0, fontWeight: 500, fontSize: 15 }}>{item.title}</div>
               <span style={{ fontSize: 13, color: '#64748b', whiteSpace: 'nowrap' }}>{item.date}</span>
             </Link>
           ))}

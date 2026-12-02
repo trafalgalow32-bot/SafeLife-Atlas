@@ -1,58 +1,19 @@
-// AboutPage.tsx — 소개 가이드북: 제작 의도 · 설계 결정 · 기술 선택 근거 · 데이터 라이선스.
+// AboutPage.tsx — 소개 가이드북: 제작 의도 · 무엇을 하나 · 기술 스택 · 데이터 라이선스.
+// 2026-12-02: '왜 이렇게 만들었나'·기술 선택 이유는 발표 PPT·포폴 안내 자료로 이관
+// (원문 보존: decision log/소개페이지_이관_설계결정·기술선택이유_261202.md). 웹에서는 간결하게.
 // 용도 2개를 하나로: 베타 테스터용 안내 + 면접용 소개. (2026-11-27 피벗 반영: 대표 영역 돌봄 · 파일럿 보이스피싱 · 근거 칩 판정)
 
-type Decision = { tag: string; title: string; problem: string; choice: string };
-type Stack = { name: string; why: string };
+import { Atom, FileCode, Workflow, Zap, Server, Database, Cloud } from 'lucide-react';
 
-const decisions: Decision[] = [
-  {
-    tag: '방법론',
-    title: '파일럿으로 구조를 끝까지 검증',
-    problem: '여러 도메인을 넓게 벌이면 "파다 만" 결과물이 되기 쉽다.',
-    choice:
-      '보이스피싱 한 도메인으로 정의 → 구조(그래프) → 자료 → 배포를 수직으로 끝내 플랫폼 구조를 먼저 검증했다. 그 구조를 그대로 재사용해 대표 영역을 올렸다. 북극성은 "배포 링크 하나로 바로 시연".',
-  },
-  {
-    tag: '영역 선정',
-    title: '왜 고령화·돌봄인가',
-    problem: '대표 영역을 "관심 있어서"로 고르면 근거가 남지 않는다.',
-    choice:
-      '4개 후보(보이스피싱·사이버보안·저출산·고령화·돌봄)를 추세·해결 측 자료·개입 명확성·경계의 4기준으로 비교했다. 사이버보안과 동점이었고, 동점을 억지로 깨지 않고 표 밖의 이유를 밝혔다. 돌봄은 정부 대책 자체가 기술 중심 전략이고, 본 플랫폼이 전하는 정보가 시민의 실제 행동으로 이어진다. 대신 사이버보안의 기존 트리라는 토대를 포기하고 새로 빌드하는 비용을 감수했다.',
-  },
-  {
-    tag: '판정',
-    title: '점수가 아니라 근거로',
-    problem: '분석자가 매긴 점수는 판단일 뿐, 데이터가 아니다.',
-    choice:
-      '세부문제마다 부처 보도자료(공공누리 제1유형)를 근거 칩으로 붙이고, 과학기술 개입 판정(직접 근거 / 간접 근거 / 근거 미발견)을 칩에서 자동 계산한다. 근거가 쌓이면 판정이 바뀐다. 사회문제해결플랫폼 실무에서 하던 격주 모니터링·분류 방식을 그대로 옮겼다.',
-  },
-  {
-    tag: '접근성',
-    title: '접근성을 명분이자 기능으로',
-    problem: '그래프는 스크린리더로 거의 읽히지 않고, 공공 화면은 글자가 작고 복잡하다.',
-    choice:
-      '같은 데이터를 목록으로 보는 대체 뷰와 키보드 전체 탐색을 함께 제공한다. 판정 결과도 색만이 아니라 글자와 선 모양(점선)으로 함께 구분한다. WCAG 2.1 AA 대비 기준을 지킨다.',
-  },
-  {
-    tag: '정직성',
-    title: '인과 엣지 = 분석자 추론 레이어',
-    problem: '세부문제 사이 화살표(인과)는 원본 보고서에 그려져 있던 것이 아니다.',
-    choice:
-      '원인/영향 분류 체계에 근거해 분석자가 추론한 레이어임을 화면과 문서에 명시한다. 출처를 과장하지 않는 것이 신뢰의 근거다.',
-  },
-  {
-    tag: '안정성',
-    title: '끊기지 않는 공개 화면',
-    problem: '무료 호스팅은 DB가 만료되거나 서비스가 잠들면 공개 화면이 깨질 수 있다.',
-    choice:
-      '자료실을 백엔드 API로 서빙하되, 응답이 비거나 실패하면 번들에 포함된 자료로 자동 폴백한다. 어떤 경우에도 방문자 화면은 멈추지 않는다.',
-  },
-];
-
-const stack: Stack[] = [
-  { name: 'React + React Flow', why: '트리·그래프 표현에 특화. "요구사항을 쓰던 사람이 화면까지 구현한다"는 서사.' },
-  { name: 'FastAPI (Python)', why: '비동기 + 자동 검증 + Swagger 문서. 향후 RAG·데이터 파이프라인을 같은 파이썬 생태계로 확장.' },
-  { name: 'Render (render.yaml)', why: '블루프린트 한 파일로 프론트·백엔드 자동 재배포. 설정 자체가 IaC 포트폴리오 가점.' },
+// 아이콘은 일반 도형(lucide)만 쓴다 — 각 기술의 공식 로고는 쓰지 않는다.
+const stack = [
+  { name: 'React', Icon: Atom },
+  { name: 'TypeScript', Icon: FileCode },
+  { name: 'React Flow', Icon: Workflow },
+  { name: 'Vite', Icon: Zap },
+  { name: 'FastAPI', Icon: Server },
+  { name: 'PostgreSQL', Icon: Database },
+  { name: 'Render', Icon: Cloud },
 ];
 
 const roadmap: string[] = [
@@ -118,62 +79,24 @@ export default function AboutPage() {
         </div>
       </div>
 
-      {/* 왜 이렇게 만들었나 */}
-      <div style={{ marginTop: 48 }}>
-        <h2 style={h2}>왜 이렇게 만들었나</h2>
-        <p style={lead}>기능 목록이 아니라, 선택과 그 근거로 설명합니다. 각 결정은 "문제 → 선택"의 쌍입니다.</p>
-        <div style={grid(300)}>
-          {decisions.map((d) => (
-            <div key={d.title} style={card}>
-              <span
-                style={{
-                  display: 'inline-block',
-                  fontSize: 11,
-                  fontWeight: 700,
-                  letterSpacing: '0.04em',
-                  color: '#b45309',
-                  background: '#fffbeb',
-                  border: '1px solid #fde68a',
-                  borderRadius: 999,
-                  padding: '3px 10px',
-                  marginBottom: 10,
-                }}
-              >
-                {d.tag}
-              </span>
-              <h3 style={{ fontSize: 16, fontWeight: 700, color: '#0f172a', margin: '0 0 10px' }}>{d.title}</h3>
-              <p style={{ fontSize: 13.5, lineHeight: 1.6, color: '#64748b', margin: '0 0 8px' }}>
-                <strong style={{ color: '#475569' }}>문제 · </strong>
-                {d.problem}
-              </p>
-              <p style={{ fontSize: 14, lineHeight: 1.65, color: '#334155', margin: 0 }}>
-                <strong style={{ color: '#b45309' }}>선택 · </strong>
-                {d.choice}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
-
       {/* 기술 스택 */}
       <div style={{ marginTop: 48 }}>
-        <h2 style={h2}>기술 스택과 선택 이유</h2>
-        <p style={lead}>무엇을 썼는지보다, 왜 그걸 골랐는지를 남깁니다.</p>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 16, maxWidth: 860 }}>
-          {stack.map((s) => (
-            <div key={s.name} style={{ ...card, display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'baseline' }}>
-              <div style={{ fontSize: 15, fontWeight: 700, color: '#0f172a', minWidth: 180 }}>{s.name}</div>
-              <div style={{ fontSize: 14, lineHeight: 1.6, color: '#475569', flex: 1 }}>{s.why}</div>
-            </div>
+        <h2 style={h2}>기술 스택</h2>
+        <ul aria-label="사용 기술" style={{ listStyle: 'none', padding: 0, margin: '16px 0 0', display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+          {stack.map(({ name, Icon }) => (
+            <li key={name} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 999, padding: '8px 14px', fontSize: 14, fontWeight: 600, color: '#0f172a' }}>
+              <Icon size={16} color="#b45309" aria-hidden="true" />
+              {name}
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
 
       {/* 데이터와 라이선스 */}
       <div style={{ marginTop: 48, maxWidth: 860 }}>
         <h2 style={h2}>데이터와 라이선스</h2>
         <p style={{ ...p, marginTop: 8 }}>
-          분류 체계는 「제3차 과학기술 기반 사회문제해결 종합계획」의 10대 분야 43개 영역을 따릅니다. 근거 칩은 과학기술정보통신부·보건복지부 등 부처 보도자료 가운데 공공누리 제1유형으로 개방된 것만 쓰고, 원문은 재호스팅하지 않고 원본 URL로 연결합니다. NTIS 과제·KISTEP 발간물처럼 이용 조건 확인이 끝나지 않은 자료는 근거로 쓰지 않습니다. 빅카인즈 언론 키워드는 집계 결과만 활용하고 기사를 전재하지 않습니다.
+          분류 체계는 「제3차 과학기술 기반 사회문제해결 종합계획」의 10대 분야 43개 영역을 따릅니다. 근거 칩은 과학기술정보통신부·보건복지부 등 부처 보도자료 가운데 공공누리 제1유형으로 개방된 것만 쓰고, 원문은 재호스팅하지 않고 원본 URL로 연결합니다. KISTEP 발간물은 자유이용 표시(공공누리)가 없어, 문제트리 같은 방법론만 참고하고 출처를 밝히며 본문·도표는 옮기지 않습니다. NTIS 과제 데이터는 이용 조건을 확인하기 전까지 근거로 쓰지 않습니다. 빅카인즈 언론 키워드는 집계 결과만 활용하고 기사를 전재하지 않습니다.
         </p>
       </div>
 

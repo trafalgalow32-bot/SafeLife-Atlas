@@ -1,6 +1,7 @@
 // ShellLayout.tsx — 플랫폼 공통 셸 (상단 네비 + 푸터 + Outlet)
 
-import { NavLink, Outlet, Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { NavLink, Outlet, Link, useLocation } from 'react-router-dom';
 
 const navItems = [
   { to: '/', label: '홈', end: true },
@@ -11,6 +12,13 @@ const navItems = [
 ];
 
 export function ShellLayout() {
+  // SPA 이동은 이전 페이지의 스크롤 위치를 그대로 물려받는다(홈 하단 → 뉴스레터 중간에 착지).
+  // 경로가 바뀌면 맨 위에서 시작. 같은 페이지 안 쿼리(?node=) 변경은 건드리지 않는다. (2026-12-02)
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
   return (
     <div
       style={{
@@ -81,7 +89,7 @@ export function ShellLayout() {
           }}
         >
           <span>SafeLife-Atlas · 포트폴리오 프로젝트</span>
-          <span>데이터: KISTEP 사회문제해결 R&amp;D · 공공누리</span>
+          <span>분류 체계: 제3차 과학기술 기반 사회문제해결 종합계획 · 근거 자료: 부처 보도자료(공공누리)</span>
         </div>
       </footer>
     </div>
