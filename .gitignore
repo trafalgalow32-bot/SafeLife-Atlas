@@ -64,7 +64,7 @@ Thumbs.db
 # 로컬 전용 참고자료 (실무 양식·원문 파일) — 공개 레포 제외
 reference data/
 
-# 결정 로그·준비 자료 — 공개 레포에는 최신 결정 로그(md) 1개만 (2026-12-02)
+# 결정 로그·준비 자료 — 공개 레포에는 최신 결정 로그(md) 1개만 (2026-12-03 갱신)
 # 새 로그를 만들면 아래 ! 줄의 파일명을 그 로그로 바꾼다.
 /decision log/*
-!/decision log/(Claude)사회문제해결 R&D 기반 풀스택 프로젝트 정의서 결정 로그(SafeLife-Atlas)_261202.md
+!/decision log/(Claude)사회문제해결 R&D 기반 풀스택 프로젝트 정의서 결정 로그(SafeLife-Atlas)_261203.md

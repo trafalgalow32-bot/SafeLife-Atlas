@@ -13,9 +13,9 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.8
-      # 자료실 DB (slice 1). 무료 Postgres는 워크스페이스당 1개·blueprint 제약이 있어
-      # Render 대시보드에서 수동 생성(New > Postgres, Free, region=singapore) 후,
-      # 이 서비스 Environment에 Internal Database URL을 DATABASE_URL로 붙여넣는다.
+      # 자료실 DB (slice 1). 2026-12-03부터 Neon 무료 Postgres(만료 없음, AWS Singapore).
+      # Neon 콘솔 Connect에서 Connection pooling을 끈 direct 주소(?sslmode=require 포함)를
+      # 이 서비스 Environment의 DATABASE_URL로 붙여넣는다. (이전: Render 무료 DB, 30일 만료)
       # 설정 전까지 백엔드는 seed JSON으로 폴백하므로 공개 화면은 안 깨진다.
       - key: DATABASE_URL
         sync: false
