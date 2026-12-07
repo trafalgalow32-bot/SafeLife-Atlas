@@ -175,20 +175,6 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({ analytics, onSel
         </div>
       </section>
 
-      {/* 3. 사분면 분류 현황 */}
-      <section>
-        <strong style={{ color: '#0f172a', fontSize: '13px', display: 'block', marginBottom: '8px' }}>
-          사분면 대응 분류 분포
-        </strong>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
-          {Object.entries(analytics.quadrant_distribution).map(([qKey, qData]) => (
-            <div key={qKey} style={{ background: '#f8fafc', padding: '8px', borderRadius: '6px', border: '1px solid #e2e8f0' }}>
-              <span style={{ fontSize: '11px', color: '#64748b', display: 'block' }}>{qKey}</span>
-              <strong style={{ fontSize: '13px', color: '#0f172a' }}>{qData.count}개 세부문제</strong>
-            </div>
-          ))}
-        </div>
-      </section>
     </div>
   );
 };

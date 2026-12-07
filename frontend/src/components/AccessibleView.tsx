@@ -108,7 +108,6 @@ export const AccessibleView: React.FC<AccessibleViewProps> = ({
                   
                   <div style={{ marginTop: '12px', fontSize: '13px', color: '#334155', lineHeight: 1.6 }}>
                     <p style={{ margin: '6px 0' }}><strong>상세 설명:</strong> {node.description}</p>
-                    {node.quadrant && <p style={{ margin: '6px 0' }}><strong>대응 사분면:</strong> {node.quadrant}</p>}
                     
                     {connected.length > 0 && (
                       <div style={{ marginTop: '8px', padding: '8px', background: '#eff6ff', borderRadius: '4px' }}>

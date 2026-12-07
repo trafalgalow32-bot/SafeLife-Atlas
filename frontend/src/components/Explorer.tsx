@@ -446,14 +446,8 @@ export function Explorer({
                         <span style={{ color: '#475569', fontWeight: 600 }}>과기 해결 기대</span>
                         <strong style={{ color: '#15803d', fontSize: 14 }}>{selectedNode.tech_expectation_score}점</strong>
                       </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13, paddingTop: 6, borderTop: '1px solid #e2e8f0' }}>
-                        <span style={{ color: '#475569', fontWeight: 600 }}>대응 사분면</span>
-                        <span style={{ padding: '2px 8px', borderRadius: 4, fontSize: 11, fontWeight: 700, fontFamily: 'monospace', background: '#0f172a', color: '#ffffff' }}>
-                          {selectedNode.quadrant}
-                        </span>
-                      </div>
                       <p style={{ fontSize: 12, color: '#64748b', margin: 0, lineHeight: 1.5 }}>
-                        파일럿 도메인의 점수·사분면은 분석자 추정값으로, 근거 자료로 검증되지 않았습니다.
+                        파일럿 도메인의 점수는 분석자 추정값으로, 근거 자료로 검증되지 않았습니다.
                       </p>
                     </div>
                   )}

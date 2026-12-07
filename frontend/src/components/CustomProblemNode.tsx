@@ -71,21 +71,17 @@ const CompactCard: React.FC<{ data: CardData }> = ({ data }) => {
   );
 };
 
-const quadrantColors: Record<string, { bg: string; border: string; text: string }> = {
-  TECH_DRIVEN: { bg: '#eff6ff', border: '#3b82f6', text: '#1d4ed8' },
-  POLICY_DRIVEN: { bg: '#fef2f2', border: '#ef4444', text: '#b91c1c' },
-  BALANCED: { bg: '#f0fdf4', border: '#22c55e', text: '#15803d' },
-  LONG_TERM: { bg: '#f8fafc', border: '#94a3b8', text: '#475569' },
-};
+// 파일럿(점수 도메인) 카드 색: 사분면은 검증되지 않은 분류라 화면에서 숨기고(12-07) 중립색 하나로 통일
+const neutralColor = { bg: '#f8fafc', border: '#94a3b8', text: '#475569' };
 
 export const CustomProblemNode: React.FC<CustomProblemNodeProps> = memo(({ data }) => {
   if (data.compact) return <CompactCard data={data} />;
   const isCause = data.node_type === 'CAUSE';
-  // 근거 칩 도메인이면 판정 등급으로, 아니면 사분면으로 색을 정한다
+  // 근거 칩 도메인이면 판정 등급으로, 아니면(파일럿) 중립색
   const evidence = data.intervention ? INTERVENTION_META[data.intervention] : null;
   const color = evidence
     ? { bg: evidence.bg, border: evidence.border, text: evidence.color }
-    : quadrantColors[data.quadrant ?? 'BALANCED'] || quadrantColors.BALANCED;
+    : neutralColor;
   const counts = chipCounts(data);
 
   return (
@@ -111,18 +107,20 @@ export const CustomProblemNode: React.FC<CustomProblemNodeProps> = memo(({ data 
           {isCause ? <Zap size={11} aria-hidden="true" /> : <Target size={11} aria-hidden="true" />}
           [{data.id}] {isCause ? '원인' : '영향'}
         </span>
-        <span
-          style={{
-            fontSize: '9px',
-            padding: '1px 5px',
-            borderRadius: '4px',
-            background: color.bg,
-            color: color.text,
-            fontWeight: 600,
-          }}
-        >
-          {evidence ? evidence.short : (data.quadrant ?? '').replace('_', ' ')}
-        </span>
+        {evidence && (
+          <span
+            style={{
+              fontSize: '9px',
+              padding: '1px 5px',
+              borderRadius: '4px',
+              background: color.bg,
+              color: color.text,
+              fontWeight: 600,
+            }}
+          >
+            {evidence.short}
+          </span>
+        )}
       </div>
 
       {/* 세부문제 라벨 (말줄임) */}
