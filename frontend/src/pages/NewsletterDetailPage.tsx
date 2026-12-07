@@ -26,6 +26,13 @@ const LEVEL: Record<EvidenceLevel, { mark: string; name: string; bg: string; fg:
   none: { mark: '✗', name: '근거 미발견', bg: '#f1f5f9', fg: SUB, border: '#cbd5e1' },
 };
 
+// 탐색기 범례(Explorer LEGEND)와 같은 뜻 — 뉴스레터만 읽는 사람도 볼 수 있게
+const LEVEL_DESC: Record<EvidenceLevel, string> = {
+  direct: '자료 속 기술이 이 원인·피해를 직접 겨냥',
+  indirect: '다른 효과를 거쳐 간접적으로 완화',
+  none: '모니터링 자료에서 아직 못 찾음',
+};
+
 function Tiles({ title, tiles }: { title: string; tiles: GapTile[] }) {
   return (
     <div style={{ marginTop: 14 }}>
@@ -172,14 +179,16 @@ export default function NewsletterDetailPage() {
           <p style={{ ...body, fontSize: 14, color: SUB }}>
             고령화·돌봄 세부문제 {all.length}개 중 직접 근거 {count('direct')} · 간접 근거 {count('indirect')} · 근거 미발견 {count('none')} ({n.gaps.asOf} 기준)
           </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 8, fontSize: 12, color: SUB }} aria-hidden="true">
+          <ul aria-label="근거 표시의 뜻" style={{ listStyle: 'none', padding: 0, margin: '8px 0 0', display: 'grid', gap: 4, fontSize: 13, color: SUB }}>
             {(['direct', 'indirect', 'none'] as EvidenceLevel[]).map((l) => (
-              <span key={l} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ width: 12, height: 12, borderRadius: 3, background: LEVEL[l].bg, border: `1px solid ${LEVEL[l].border}` }} />
-                {LEVEL[l].mark} {LEVEL[l].name}
-              </span>
+              <li key={l} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span aria-hidden="true" style={{ flex: 'none', width: 12, height: 12, borderRadius: 3, background: LEVEL[l].bg, border: `1px solid ${LEVEL[l].border}` }} />
+                <span>
+                  <strong style={{ color: '#334155' }}>{LEVEL[l].mark} {LEVEL[l].name}</strong> — {LEVEL_DESC[l]}
+                </span>
+              </li>
             ))}
-          </div>
+          </ul>
           <Tiles title="원인" tiles={n.gaps.causes} />
           <Tiles title="영향" tiles={n.gaps.effects} />
           <dl style={{ margin: '18px 0 0', display: 'grid', gap: 10 }}>

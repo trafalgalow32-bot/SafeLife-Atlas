@@ -52,7 +52,7 @@ export default function HomePage() {
             <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: '0.08em', color: '#b45309' }}>과학기술로 해결하는 사회문제 · 사회문제해결 R&amp;D</div>
             <h1 style={{ fontSize: 40, lineHeight: 1.2, fontWeight: 700, margin: '12px 0 0', letterSpacing: '-0.02em' }}>과학기술은 사회문제 해결에 어떻게 개입하는가</h1>
             <p style={{ fontSize: 17, lineHeight: 1.6, color: '#475569', margin: '16px 0 0' }}>
-              사회문제 영역별로 인과 관계를 그래프로 보고, 공공자료를 통해 과학기술과의 연관성을 살펴봅니다.
+              사회문제와 정책에 관심 있는 분들을 위해, 정부의 과학기술 대응을 부처 보도자료로 정리했습니다. 원인과 영향의 구조 위에서 어디에 근거가 모여 있고 어디가 아직 비어 있는지 확인해 보세요.
             </p>
           </div>
         </div>

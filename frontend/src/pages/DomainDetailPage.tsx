@@ -91,7 +91,12 @@ export default function DomainDetailPage() {
 
       {domain.status === 'live' ? (
         <div style={{ marginTop: 24 }}>
-          <Explorer domainId={domain.id} initialNodeId={searchParams.get('node') ?? undefined} />
+          <Explorer
+            domainId={domain.id}
+            initialNodeId={searchParams.get('node') ?? undefined}
+            fromArchiveId={searchParams.get('from') ?? undefined}
+            fromRelation={searchParams.get('rel') === 'impact' ? 'impact' : 'evidence'}
+          />
           <div style={{ fontSize: 12, color: '#64748b', marginTop: 12, lineHeight: 1.6 }}>
             인과 엣지(화살표)는 보고서의 원인·영향 분류 체계에 근거한 분석자 추론 레이어입니다.
           </div>

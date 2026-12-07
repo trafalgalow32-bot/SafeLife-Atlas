@@ -13,6 +13,7 @@ import { INTERVENTION_META, chipCounts, hasEvidence } from '../types/graph';
 import { getDomain } from '../data/domains';
 import { useArchive, normalizeUrl } from '../api/useArchive';
 import { useIsNarrow, VERY_NARROW_MAX } from '../hooks/useIsNarrow';
+import { Link } from 'react-router-dom';
 
 // 근거 칩 도메인 범례: 판정 라벨의 뜻을 그래프 바로 위에서 풀어 준다
 const LEGEND: { key: 'DIRECT' | 'INDIRECT' | 'NO_EVIDENCE'; desc: string }[] = [
@@ -32,7 +33,19 @@ const toggleStyle = (active: boolean): CSSProperties => ({
   color: active ? '#ffffff' : '#475569',
 });
 
-export function Explorer({ domainId, initialNodeId }: { domainId: string; initialNodeId?: string }) {
+export function Explorer({
+  domainId,
+  initialNodeId,
+  fromArchiveId,
+  fromRelation = 'evidence',
+}: {
+  domainId: string;
+  initialNodeId?: string;
+  // 자료실 상세에서 넘어온 경우: 출처 자료 id와 관계(근거 세부문제 / 거기서 이어지는 영향)
+  fromArchiveId?: string;
+  fromRelation?: 'evidence' | 'impact';
+}) {
+  const rootRef = useRef<HTMLDivElement>(null);
   const [graphData, setGraphData] = useState<DomainGraphResponse | null>(null);
   const [analyticsData, setAnalyticsData] = useState<DomainAnalyticsResponse | null>(null);
   const [selectedNode, setSelectedNode] = useState<ProblemNodeData | null>(null);
@@ -90,10 +103,14 @@ export function Explorer({ domainId, initialNodeId }: { domainId: string; initia
         if (target) {
           setSelectedNode(target);
           setActiveTab('node');
+          // 자료실에서 넘어왔으면 페이지 위쪽(영역 정의)이 아니라 탐색기로 바로 데려간다
+          if (fromArchiveId) {
+            requestAnimationFrame(() => rootRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+          }
         }
       })
       .catch((err) => setError(err.message));
-  }, [domainId, initialNodeId]);
+  }, [domainId, initialNodeId, fromArchiveId]);
 
   const handleSelectNode = (node: ProblemNodeData | null) => {
     setSelectedNode(node);
@@ -114,9 +131,16 @@ export function Explorer({ domainId, initialNodeId }: { domainId: string; initia
     }
   };
 
+  // 출처 자료(자료실 상세에서 넘어온 경우)
+  const fromItem = fromArchiveId ? archiveItems.find((a) => String(a.id) === fromArchiveId) : undefined;
+  const fromTitle = fromItem ? (fromItem.title.length > 40 ? fromItem.title.slice(0, 40) + '…' : fromItem.title) : '';
+  const onArrivalNode = !!selectedNode && selectedNode.id === initialNodeId;
+
   return (
     <div
+      ref={rootRef}
       style={{
+        scrollMarginTop: 16,
         display: 'flex',
         flexDirection: 'column',
         height: isNarrow ? 'auto' : '78vh',
@@ -127,6 +151,30 @@ export function Explorer({ domainId, initialNodeId }: { domainId: string; initia
         background: '#ffffff',
       }}
     >
+      {/* 자료실에서 넘어온 경우: 어디서 왔고 지금 무엇을 보는지 */}
+      {fromItem && (
+        <div
+          role="status"
+          style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '10px 16px', borderBottom: '1px solid #99f6e4', background: '#f0fdfa', fontSize: 14, color: '#134e4a', lineHeight: 1.6 }}
+        >
+          <span>
+            <span aria-hidden="true">📄 </span>
+            자료 「{fromTitle}」
+            {onArrivalNode && selectedNode ? (
+              <>
+                {fromRelation === 'impact' ? '의 근거 세부문제에서 이어지는 영향: ' : '의 근거가 된 세부문제: '}
+                <strong>{selectedNode.id} {selectedNode.label}</strong>
+              </>
+            ) : (
+              '에서 넘어왔어요.'
+            )}
+          </span>
+          <Link to={`/archive/${fromItem.id}`} style={{ fontSize: 13, fontWeight: 600, color: '#0f766e', whiteSpace: 'nowrap' }}>
+            ← 자료로 돌아가기
+          </Link>
+        </div>
+      )}
+
       {/* 결론 먼저: 이 그래프가 말하는 것(대표 영역) */}
       {domain?.headline && (
         <div style={{ padding: '12px 16px', borderBottom: '1px solid #e2e8f0', background: '#ffffff' }}>

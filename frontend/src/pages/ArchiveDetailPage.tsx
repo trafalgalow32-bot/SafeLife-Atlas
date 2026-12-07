@@ -231,7 +231,7 @@ export default function ArchiveDetailPage() {
                   </span>
                   <div>
                     {domainId ? (
-                      <Link to={`/domain/${domainId}?node=${encodeURIComponent(n.id)}`} style={{ color: '#0f172a' }}>{text}</Link>
+                      <Link to={`/domain/${domainId}?node=${encodeURIComponent(n.id)}&from=${item.id}`} style={{ color: '#0f172a' }}>{text}</Link>
                     ) : (
                       <span>{text}</span>
                     )}
@@ -242,7 +242,7 @@ export default function ArchiveDetailPage() {
                           <span key={x.id}>
                             {i > 0 && ', '}
                             {domainId ? (
-                              <Link to={`/domain/${domainId}?node=${encodeURIComponent(x.id)}`} style={{ color: '#475569' }}>{x.id} {x.label}</Link>
+                              <Link to={`/domain/${domainId}?node=${encodeURIComponent(x.id)}&from=${item.id}&rel=impact`} style={{ color: '#475569' }}>{x.id} {x.label}</Link>
                             ) : (
                               `${x.id} ${x.label}`
                             )}
