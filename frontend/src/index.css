@@ -33,3 +33,9 @@ button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+/* 모바일 그래프: React Flow는 그래프 바탕(pane)에 touch-action: none을 걸어 페이지 스크롤을 막는다.
+   좁은 화면에선 세로 스크롤을 브라우저에 돌려준다(GraphCanvas의 panOnDrag={false}와 한 쌍). */
+.react-flow.touch-scroll .react-flow__pane {
+  touch-action: pan-y;
+}

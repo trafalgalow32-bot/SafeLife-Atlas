@@ -14,6 +14,7 @@ import '@xyflow/react/dist/style.css';
 import { hasEvidence, type ProblemNodeData, type ProblemEdgeData } from '../types/graph';
 import type { NodeGroup } from '../data/domains';
 import { CustomProblemNode } from './CustomProblemNode';
+import { useIsNarrow } from '../hooks/useIsNarrow';
 
 export type EdgeMode = 'evidence' | 'all';
 
@@ -256,7 +257,17 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
     [grouped, nodesData, edgesData, edgeMode, selectedId]
   );
   const nodes = groupedNodes ?? legacy.nodes;
-  const edges = groupedEdges ?? legacy.edges;
+  const baseEdges = groupedEdges ?? legacy.edges;
+
+  // 모바일(좁은 화면): 그래프를 '고정된 그림'처럼 다룬다(베타 피드백 12-09: "그림이 움직여서 보기 힘들다", "이미지가 같이 움직인다")
+  // - 한 손가락 드래그는 그래프 이동 대신 페이지 스크롤로 넘긴다(아래 panOnDrag + index.css의 touch-scroll)
+  // - 노드 끌어 옮기기 끔, 흐르는 점선 애니메이션 끔(작은 화면에서 시선 분산)
+  // - 확대·이동은 두 손가락 핀치 또는 하단 컨트롤 버튼으로
+  const isNarrow = useIsNarrow();
+  const edges = useMemo(
+    () => (isNarrow ? baseEdges.map((e) => (e.animated ? { ...e, animated: false } : e)) : baseEdges),
+    [isNarrow, baseEdges]
+  );
 
   // 브라우저 리플로우(Reflow) 완료 후 부모 실제 픽셀(크기 > 0) 확정 시점에 ReactFlow 마운트
   useEffect(() => {
@@ -306,6 +317,9 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
           }}
           onPaneClick={onPaneClick}
           fitView
+          nodesDraggable={!isNarrow}
+          panOnDrag={!isNarrow}
+          className={isNarrow ? 'touch-scroll' : undefined}
           // 기본 minZoom 0.5에선 폭 400px 미만에서 그래프가 양옆으로 잘림 → 전체가 들어오도록 하한을 낮춤(베타 피드백 11-30)
           minZoom={0.2}
           fitViewOptions={{ padding: 0.15, minZoom: 0.2 }}
