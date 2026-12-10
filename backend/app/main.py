@@ -88,11 +88,11 @@ def health_check():
 
 # --- 자료실: DB 우선 · seed JSON 폴백 (slice 1) ---
 # 결정 로그 Appendix J: 공개 영속층은 커밋된 seed JSON(git). 관리자 쓰기는 Postgres.
-# 무료 Postgres는 30일 만료/스핀다운 리스크가 있으므로, DB가 비었/만료/불가하면
+# 무료 Postgres(Neon)는 장애·일시정지 리스크가 있으므로, DB가 비었거나 연결할 수 없으면
 # seed로 폴백해 공개 화면이 절대 하드 브레이크되지 않게 한다.
 
 def _load_seed_archive() -> ArchiveListResponse:
-    """커밋된 seed JSON 서빙 — git에 사는 영속층(만료·스핀다운·재배포에 안 깨짐)."""
+    """커밋된 seed JSON 서빙 — git에 사는 영속층(DB 장애·재배포에 안 깨짐)."""
     file_path = DATA_DIR / "archive.json"
     if not file_path.exists():
         return ArchiveListResponse(items=[])
@@ -103,7 +103,7 @@ def _load_seed_archive() -> ArchiveListResponse:
 
 def _read_published_from_db():
     """published 자료만 DB에서 읽어 list[ArchiveItem] 반환.
-    DB 미설정·연결불가·만료·테이블부재 등 어떤 사유든 실패하면 None → seed 폴백."""
+    DB 미설정·연결불가·테이블부재 등 어떤 사유든 실패하면 None → seed 폴백."""
     engine = get_engine()
     if engine is None:
         return None
@@ -121,7 +121,7 @@ def _read_published_from_db():
 
 @app.get("/api/v1/archive", response_model=ArchiveListResponse)
 def get_archive():
-    """자료실 공공자료 목록. DB에 published 자료가 있으면 그걸, 비었/만료/불가면 seed JSON 폴백."""
+    """자료실 공공자료 목록. DB에 published 자료가 있으면 그걸, 비었거나 연결 불가면 seed JSON 폴백."""
     items = _read_published_from_db()
     if items:  # DB 연결 + published 행 존재
         return ArchiveListResponse(items=items)

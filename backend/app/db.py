@@ -1,7 +1,7 @@
 # db.py — DB 엔진/초기화 계층 (slice 1)
 #
 # 설계 원칙(결정 로그 Appendix J): DB는 "우선"이되 절대 하드 디펜던시가 아니다.
-# DATABASE_URL이 없거나(로컬·초기 배포), 무료 Postgres가 30일 만료/불가하면
+# DATABASE_URL이 없거나(로컬·초기 배포), DB(Neon 무료 Postgres)에 연결할 수 없으면
 # 엔진은 조용히 비활성화되고, 서빙은 커밋된 seed JSON으로 폴백한다.
 
 import os
@@ -57,7 +57,7 @@ def init_db() -> None:
         SQLModel.metadata.create_all(engine)
         _add_missing_columns(engine)
     except Exception:
-        # DB가 설정됐지만 도달 불가/만료 — 서빙은 seed로 폴백하므로 치명적 아님
+        # DB가 설정됐지만 도달 불가(장애·점검 등) — 서빙은 seed로 폴백하므로 치명적 아님
         pass
 
 
