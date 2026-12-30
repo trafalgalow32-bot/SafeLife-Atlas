@@ -2,42 +2,28 @@
 
 import { Link } from 'react-router-dom';
 import { DOMAINS, type DomainMeta } from '../data/domains';
-import { useArchive } from '../api/useArchive';
+import { useArchive, normalizeUrl } from '../api/useArchive';
+import { ARCHIVE_EXTRAS } from '../data/archiveExtras';
 import { LATEST_NEWSLETTER } from '../data/newsletters';
 
-function StatusBadge({ status }: { status: DomainMeta['status'] }) {
-  if (status === 'live') {
-    return (
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, padding: '4px 10px', borderRadius: 999, background: '#fef3c7', color: '#92400e', whiteSpace: 'nowrap', flexShrink: 0 }}>
-        <span style={{ width: 7, height: 7, borderRadius: 999, background: '#d97706', display: 'inline-block' }} />작동 중
-      </span>
-    );
-  }
-  if (status === 'soon') {
-    return <span style={{ fontSize: 12, fontWeight: 600, padding: '4px 10px', borderRadius: 999, background: '#f1f5f9', color: '#475569', border: '1px solid #e2e8f0' }}>준비 중</span>;
-  }
-  return <span style={{ fontSize: 12, fontWeight: 600, padding: '4px 10px', borderRadius: 999, background: '#fff', color: '#64748b', border: '1px dashed #cbd5e1' }}>도입 후보</span>;
-}
-
+// 지금 볼 수 있는 주제만 큰 카드로, 누르는 곳은 버튼 모양으로(12-30)
 function DomainCard({ domain }: { domain: DomainMeta }) {
-  const inner = (
-    <>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-        <StatusBadge status={domain.status} />
-        {domain.nodeSummary && <span style={{ fontSize: 12, color: '#64748b' }}>{domain.nodeSummary}</span>}
+  return (
+    <Link
+      to={`/domain/${domain.id}`}
+      className="home-card"
+      style={{ background: '#fff', border: '1px solid #cbd5e1', borderRadius: 12, padding: 24, display: 'flex', flexDirection: 'column', gap: 12, textDecoration: 'none', color: 'inherit' }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <span style={{ fontSize: 22, fontWeight: 700 }}>{domain.name}</span>
+        {domain.badge && <span style={{ fontSize: 12, fontWeight: 600, padding: '3px 10px', borderRadius: 999, background: '#fef3c7', color: '#92400e' }}>{domain.badge}</span>}
       </div>
-      <div style={{ fontSize: 20, fontWeight: 700 }}>{domain.name}</div>
-      <p style={{ fontSize: 14, lineHeight: 1.5, color: '#475569', margin: 0 }}>{domain.shortDef}</p>
-      <span style={{ fontSize: domain.status === 'live' ? 14 : 13, fontWeight: domain.status === 'live' ? 600 : 400, color: domain.status === 'live' ? '#b45309' : '#64748b', marginTop: 4 }}>
-        {domain.status === 'live' ? '탐색하기 →' : domain.status === 'candidate' ? '로드맵 검토 중' : '곧 공개'}
+      <p style={{ fontSize: 15, lineHeight: 1.6, color: '#475569', margin: 0, flex: 1 }}>{domain.shortDef}</p>
+      <span style={{ alignSelf: 'flex-start', fontSize: 14, fontWeight: 600, color: '#fff', background: '#0f172a', borderRadius: 8, padding: '10px 16px', marginTop: 4 }}>
+        원인과 영향 보기 →
       </span>
-    </>
+    </Link>
   );
-  const baseStyle = { background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 24, display: 'flex', flexDirection: 'column' as const, gap: 12, textDecoration: 'none', color: 'inherit' };
-  if (domain.status === 'live') {
-    return <Link to={`/domain/${domain.id}`} style={baseStyle}>{inner}</Link>;
-  }
-  return <div style={baseStyle}>{inner}</div>;
 }
 
 export default function HomePage() {
@@ -58,12 +44,50 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section style={{ maxWidth: 1200, margin: '0 auto', padding: '48px 24px 8px' }}>
-        <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', color: '#64748b' }}>사회문제 탐색</div>
-        <p style={{ color: '#64748b', fontSize: 14, margin: '6px 0 20px' }}>분야를 선택해 세부 구조로 들어가세요. 각 카드의 한 줄 정의는 상세 페이지에서 전체 정의로 이어집니다.</p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
-          {DOMAINS.map((d) => <DomainCard key={d.id} domain={d} />)}
+      {latestArchive.length > 0 && (
+        <section aria-labelledby="news-h" style={{ maxWidth: 1200, margin: '0 auto', padding: '40px 24px 8px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 16, marginBottom: 16 }}>
+            <h2 id="news-h" style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>최근 정부 자료</h2>
+            <Link to="/archive" style={{ fontSize: 14, fontWeight: 600, color: '#b45309', textDecoration: 'none', whiteSpace: 'nowrap' }}>자료 전체 보기 →</Link>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
+            {latestArchive.map((item) => {
+              const image = item.url ? ARCHIVE_EXTRAS[normalizeUrl(item.url)]?.image : undefined;
+              return (
+                <Link
+                  key={item.id ?? item.title}
+                  to={item.id != null ? `/archive/${item.id}` : '/archive'}
+                  className="home-card"
+                  style={{ background: '#fff', border: '1px solid #cbd5e1', borderRadius: 12, overflow: 'hidden', display: 'flex', flexDirection: 'column', textDecoration: 'none', color: 'inherit' }}
+                >
+                  {image && <img src={image.src} alt="" width={image.width} height={image.height} style={{ display: 'block', width: '100%', height: 170, objectFit: 'contain', background: '#fff', borderBottom: '1px solid #f1f5f9' }} />}
+                  <div style={{ padding: '16px 20px 20px', display: 'flex', flexDirection: 'column', gap: 10, flex: 1 }}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                      {[item.field, item.area].filter(Boolean).map((t) => <span key={t} style={{ fontSize: 12, fontWeight: 600, padding: '3px 10px', borderRadius: 999, background: '#f1f5f9', color: '#475569' }}>{t}</span>)}
+                    </div>
+                    <div style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.5, flex: 1 }}>{item.title}</div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, fontSize: 13, color: '#64748b' }}>
+                      <span>{item.org} · {item.date}</span>
+                      <span style={{ fontWeight: 600, color: '#b45309', whiteSpace: 'nowrap' }}>요약 보기 →</span>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+          <p style={{ fontSize: 12, color: '#64748b', margin: '10px 0 0' }}>그림은 AI로 생성한 개념 일러스트입니다.</p>
+        </section>
+      )}
+
+      <section aria-labelledby="explore-h" style={{ maxWidth: 1200, margin: '0 auto', padding: '40px 24px 8px' }}>
+        <h2 id="explore-h" style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>궁금한 사회문제를 눌러 보세요</h2>
+        <p style={{ color: '#475569', fontSize: 15, margin: '6px 0 20px' }}>왜 생기고 어떤 영향으로 이어지는지 볼 수 있습니다. 고령화·돌봄은 정부가 어떤 기술로 대응하는지도 정리했습니다.</p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
+          {DOMAINS.filter((d) => d.status === 'live').map((d) => <DomainCard key={d.id} domain={d} />)}
         </div>
+        <p style={{ fontSize: 13, color: '#64748b', margin: '14px 0 0' }}>
+          준비하거나 검토 중인 주제: {DOMAINS.filter((d) => d.status !== 'live').map((d) => d.name).join(' · ')}
+        </p>
       </section>
 
       {LATEST_NEWSLETTER && (
@@ -78,21 +102,6 @@ export default function HomePage() {
           </Link>
         </section>
       )}
-
-      <section style={{ maxWidth: 1200, margin: '0 auto', padding: '36px 24px 8px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12, gap: 16 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', color: '#64748b' }}>자료실 · 최근 업데이트</div>
-          <Link to="/archive" style={{ fontSize: 13, fontWeight: 600, color: '#b45309', textDecoration: 'none' }}>전체 보기 →</Link>
-        </div>
-        <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: '4px 0' }}>
-          {latestArchive.map((item, i) => (
-            <Link key={item.id ?? item.title} to={item.id != null ? `/archive/${item.id}` : '/archive'} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, padding: '14px 20px', borderBottom: i < 2 ? '1px solid #f1f5f9' : 'none', textDecoration: 'none', color: 'inherit' }}>
-              <div style={{ minWidth: 0, fontWeight: 500, fontSize: 15 }}>{item.title}</div>
-              <span style={{ fontSize: 13, color: '#64748b', whiteSpace: 'nowrap' }}>{item.date}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
 
       <section style={{ maxWidth: 1200, margin: '0 auto', padding: '20px 24px 48px' }}>
         <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 12, padding: '20px 24px', display: 'flex', gap: 16, alignItems: 'center' }}>
