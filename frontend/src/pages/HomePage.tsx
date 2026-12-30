@@ -38,7 +38,7 @@ export default function HomePage() {
             <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: '0.08em', color: '#b45309' }}>과학기술로 해결하는 사회문제 · 사회문제해결 R&amp;D</div>
             <h1 style={{ fontSize: 40, lineHeight: 1.2, fontWeight: 700, margin: '12px 0 0', letterSpacing: '-0.02em' }}>과학기술은 사회문제 해결에 어떻게 개입하는가</h1>
             <p style={{ fontSize: 17, lineHeight: 1.6, color: '#475569', margin: '16px 0 0' }}>
-              사회문제와 정책에 관심 있는 분들을 위해, 정부의 과학기술 대응을 부처 보도자료로 정리했습니다. 원인과 영향의 구조 위에서 어디에 근거가 모여 있고 어디가 아직 비어 있는지 확인해 보세요.
+              사회문제와 정책에 관심 있는 분들을 위해, 과학기술 개입의 근거를 부처 보도자료에서 찾아 정리했습니다. 원인과 영향의 구조 위에서 어디에 근거가 모여 있고 어디가 아직 비어 있는지 확인해 보세요.
             </p>
           </div>
         </div>
@@ -83,7 +83,7 @@ export default function HomePage() {
 
       <section aria-labelledby="explore-h" style={{ maxWidth: 1200, margin: '0 auto', padding: '40px 24px 8px' }}>
         <h2 id="explore-h" style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>궁금한 사회문제를 눌러 보세요</h2>
-        <p style={{ color: '#475569', fontSize: 15, margin: '6px 0 20px' }}>왜 생기고 어떤 영향으로 이어지는지 볼 수 있습니다. 고령화·돌봄은 정부가 어떤 기술로 대응하는지도 정리했습니다.</p>
+        <p style={{ color: '#475569', fontSize: 15, margin: '6px 0 20px' }}>왜 생기고 어떤 영향으로 이어지는지 볼 수 있습니다. 고령화·돌봄은 과학기술 개입의 근거까지 정리했습니다.</p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
           {DOMAINS.filter((d) => d.status === 'live').map((d) => <DomainCard key={d.id} domain={d} />)}
         </div>
