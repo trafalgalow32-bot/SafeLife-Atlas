@@ -16,7 +16,7 @@ import type { NodeGroup } from '../data/domains';
 import { CustomProblemNode } from './CustomProblemNode';
 import { useIsNarrow } from '../hooks/useIsNarrow';
 
-export type EdgeMode = 'evidence' | 'all';
+export type EdgeMode = 'hidden' | 'all'; // hidden = 첫 화면엔 화살표 없음, all = 전체 화살표
 
 interface GraphCanvasProps {
   nodesData: ProblemNodeData[];
@@ -58,9 +58,25 @@ const GroupBox: React.FC<{ data: GroupBoxData }> = ({ data }) => (
   </div>
 );
 
+// 첫 화면 안내: 원인과 영향 사이 빈자리(화살표가 나타날 자리)에 띄우고, 카드를 고르면 사라진다(12-30)
+const ClickHint: React.FC = () => (
+  <div
+    style={{
+      width: HINT_W, boxSizing: 'border-box', padding: '14px 8px', textAlign: 'center', pointerEvents: 'none',
+      background: '#e6f4f2', color: '#0f5156', borderRadius: 14, fontFamily: 'sans-serif', fontSize: 19, fontWeight: 700, lineHeight: 1.4,
+    }}
+  >
+    <span aria-hidden="true">👆<br /></span>
+    아무 카드나
+    <br />
+    눌러 보세요
+  </div>
+);
+
 const nodeTypes = {
   customProblem: CustomProblemNode,
   groupBox: GroupBox,
+  clickHint: ClickHint,
 };
 
 // 묶음 배치 상수: 카드 폭 210 · 2줄 카드 실측 높이 56~57(12-01 측정 기반 — 이전 ROW 74는 3줄 카드 76~77px보다 작아 겹쳤음)
@@ -72,6 +88,7 @@ const HEADER = 34;
 const PAD_X = 14;
 const PAD_BOTTOM = 12;
 const GROUP_GAP = 24;
+const HINT_W = 142;
 
 function getGroupedLayout(nodesData: ProblemNodeData[], groups: NodeGroup[], edgesData: ProblemEdgeData[], selectedId?: string | null): Node[] {
   const byId = new Map(nodesData.map((n) => [n.id, n]));
@@ -123,9 +140,10 @@ function getGroupedLayout(nodesData: ProblemNodeData[], groups: NodeGroup[], edg
   return nodes;
 }
 
-// 연결선: 기본은 '근거 있는 세부문제끼리'(양 끝 모두 근거), 토글로 전체, 세부문제를 고르면 그 연결만.
+// 연결선: 카드를 고르면 그 카드에 이어진 선만, 고르지 않았으면 전체(화면에 보일지는 아래 ReactFlow의 edges에서 정한다).
+// 전체일 때는 양 끝에 모두 근거가 있는 선만 진한 색.
 // 선 자체는 분석자 추론 레이어 — 근거가 있는 건 양 끝의 세부문제다.
-function getGroupedEdges(nodesData: ProblemNodeData[], edgesData: ProblemEdgeData[], mode: EdgeMode, selectedId?: string | null): Edge[] {
+function getGroupedEdges(nodesData: ProblemNodeData[], edgesData: ProblemEdgeData[], selectedId?: string | null): Edge[] {
   const byId = new Map(nodesData.map((n) => [n.id, n]));
   const TEAL = '#0f766e';
   const GRAY = '#94a3b8';
@@ -137,11 +155,8 @@ function getGroupedEdges(nodesData: ProblemNodeData[], edgesData: ProblemEdgeDat
       if (selectedId) {
         visible = edge.source === selectedId || edge.target === selectedId;
         strong = visible;
-      } else if (mode === 'all') {
-        visible = true;
-        strong = both;
       } else {
-        visible = both;
+        visible = true;
         strong = both;
       }
       if (!visible) return null;
@@ -237,7 +252,7 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
   edgesData,
   onNodeClick,
   groups,
-  edgeMode = 'evidence',
+  edgeMode = 'hidden',
   selectedId,
   onPaneClick,
 }) => {
@@ -253,17 +268,30 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
     [grouped, nodesData, groups, edgesData, selectedId]
   );
   const groupedEdges = useMemo(
-    () => (grouped ? getGroupedEdges(nodesData, edgesData, edgeMode, selectedId) : null),
-    [grouped, nodesData, edgesData, edgeMode, selectedId]
+    () => (grouped ? getGroupedEdges(nodesData, edgesData, selectedId) : null),
+    [grouped, nodesData, edgesData, selectedId]
   );
-  const nodes = groupedNodes ?? legacy.nodes;
-  const baseEdges = groupedEdges ?? legacy.edges;
+  const isNarrow = useIsNarrow();
+  const showHint = grouped && !selectedId && edgeMode === 'hidden' && !isNarrow; // 좁은 화면은 글씨가 너무 작아져 위쪽 안내 문구로 대신한다
+  const nodes = useMemo(() => {
+    const base = groupedNodes ?? legacy.nodes;
+    if (!showHint) return base;
+    const hint: Node = {
+      id: 'click-hint', type: 'clickHint', position: { x: 294, y: 330 }, data: {},
+      selectable: false, draggable: false, focusable: false, connectable: false,
+    };
+    return [...base, hint];
+  }, [groupedNodes, legacy, showHint]);
+  // 묶음이 없는 영역(파일럿)도 카드를 고르면 그 카드에 이어진 선만 남긴다
+  const baseEdges = useMemo(
+    () => groupedEdges ?? legacy.edges.filter((e) => !selectedId || e.source === selectedId || e.target === selectedId),
+    [groupedEdges, legacy, selectedId]
+  );
 
   // 모바일(좁은 화면): 그래프를 '고정된 그림'처럼 다룬다(베타 피드백 12-09: "그림이 움직여서 보기 힘들다", "이미지가 같이 움직인다")
   // - 한 손가락 드래그는 그래프 이동 대신 페이지 스크롤로 넘긴다(아래 panOnDrag + index.css의 touch-scroll)
   // - 노드 끌어 옮기기 끔, 흐르는 점선 애니메이션 끔(작은 화면에서 시선 분산)
   // - 확대·이동은 두 손가락 핀치 또는 하단 컨트롤 버튼으로
-  const isNarrow = useIsNarrow();
   const edges = useMemo(
     () => (isNarrow ? baseEdges.map((e) => (e.animated ? { ...e, animated: false } : e)) : baseEdges),
     [isNarrow, baseEdges]
@@ -309,10 +337,10 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
       {isReady && (
         <ReactFlow
           nodes={nodes}
-          edges={edges}
+          edges={selectedId || edgeMode === 'all' ? edges : []} // 고른 카드가 있거나 '전체 화살표 보기'면 선을, 아니면 빈 목록을(12-29)
           nodeTypes={nodeTypes}
           onNodeClick={(_, node) => {
-            if (node.type === 'groupBox') return;
+            if (node.type !== 'customProblem') return;
             onNodeClick(node.data as unknown as ProblemNodeData);
           }}
           onPaneClick={onPaneClick}

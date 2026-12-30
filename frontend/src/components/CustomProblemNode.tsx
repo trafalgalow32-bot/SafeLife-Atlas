@@ -30,6 +30,7 @@ const CompactCard: React.FC<{ data: CardData }> = ({ data }) => {
         : '근거 미발견';
   return (
     <div
+      className="problem-card"
       style={{
         width: '210px',
         padding: '7px 10px 8px',
@@ -40,7 +41,7 @@ const CompactCard: React.FC<{ data: CardData }> = ({ data }) => {
         cursor: 'pointer',
         fontFamily: 'sans-serif',
         opacity: data.dimmed ? 0.4 : 1,
-        transition: 'opacity 0.15s',
+        transition: 'opacity 0.15s, transform 0.15s',
       }}
     >
       {!isCause && <Handle type="target" position={Position.Left} style={hiddenHandle} />}

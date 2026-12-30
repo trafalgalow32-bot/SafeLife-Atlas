@@ -9,7 +9,7 @@ import { GraphCanvas, type EdgeMode } from './GraphCanvas';
 import { AccessibleView } from './AccessibleView';
 import { AnalyticsPanel } from './AnalyticsPanel';
 import { EvidenceChips } from './EvidenceChips';
-import { INTERVENTION_META, chipCounts, hasEvidence } from '../types/graph';
+import { INTERVENTION_META, chipCounts } from '../types/graph';
 import { getDomain } from '../data/domains';
 import { useArchive, normalizeUrl } from '../api/useArchive';
 import { useIsNarrow, VERY_NARROW_MAX } from '../hooks/useIsNarrow';
@@ -58,8 +58,8 @@ export function Explorer({
   const isNarrow = useIsNarrow();
   const domain = getDomain(domainId);
   const groups = domain?.groups;
-  // 연결선 토글(묶음 배치 영역만): 기본 = 근거 있는 세부문제끼리, 누르면 전체(베타 피드백 12-01)
-  const [edgeMode, setEdgeMode] = useState<EdgeMode>('evidence');
+  // 화살표 토글(묶음 배치 영역만): 기본 = 숨김(카드를 누르면 그 카드의 화살표만), 누르면 전체(12-29)
+  const [edgeMode, setEdgeMode] = useState<EdgeMode>('hidden');
 
   // 근거 칩 ↔ 자료실 게시글 짝짓기(원문 URL 기준). 짝이 있으면 칩이 '요약 먼저'(게시글)로, 없으면 원문으로.
   const { items: archiveItems } = useArchive();
@@ -70,14 +70,6 @@ export function Explorer({
     });
     return m;
   }, [archiveItems]);
-
-  // 연결선 통계(토글 옆 안내 문구)
-  const edgeStats = useMemo(() => {
-    if (!graphData) return { evidence: 0, all: 0 };
-    const byId = new Map(graphData.nodes.map((n) => [n.id, n]));
-    const evidence = graphData.edges.filter((e) => hasEvidence(byId.get(e.source)) && hasEvidence(byId.get(e.target))).length;
-    return { evidence, all: graphData.edges.length };
-  }, [graphData]);
 
   // 선택한 세부문제와 이어진 세부문제(원인이면 영향, 영향이면 원인)
   const connectedNodes = useMemo(() => {
@@ -192,7 +184,7 @@ export function Explorer({
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
           <span style={{ fontSize: 13, fontWeight: 600, color: '#334155' }}>
             {viewMode === 'graph'
-              ? `👇 세부문제 칸을 누르면 ${isNarrow ? '아래에' : '오른쪽에'} 세부 설명과 근거 자료가 열립니다.`
+              ? `👇 카드를 하나 눌러 보세요. 이어진 원인·영향이 화살표로 나타나고, ${isNarrow ? '아래에' : '오른쪽에'} 설명과 근거 자료가 열립니다.`
               : `항목을 펼치거나 선택하면 ${isNarrow ? '아래에' : '오른쪽에'} 세부 설명과 근거 자료가 열립니다.`}
           </span>
           {graphData?.judgment_basis === 'evidence_chips' && (
@@ -250,10 +242,12 @@ export function Explorer({
             >
               <span aria-live="polite" style={{ background: 'rgba(255,255,255,0.92)', padding: '3px 8px', borderRadius: 6, pointerEvents: 'auto' }}>
                 {selectedNode
-                  ? `연결선: [${selectedNode.id}] ${selectedNode.label}에 이어진 선만 표시 중`
-                  : edgeMode === 'evidence'
-                    ? `연결선: 근거 있는 세부문제끼리 ${edgeStats.evidence}개 표시 중 (전체 ${edgeStats.all}개)`
-                    : `연결선: 전체 ${edgeStats.all}개 표시 중`}
+                  ? `「${selectedNode.label}」${selectedNode.node_type === 'CAUSE' ? '에서 이어지는 영향' : '의 원인'} ${connectedNodes.length}개 · 이어진 카드도 눌러 보세요`
+                  : edgeMode === 'all'
+                    ? `전체 화살표 ${graphData.edges.length}개 표시 중`
+                    : isNarrow
+                      ? '👆 아무 카드나 눌러 보세요'
+                      : '왼쪽은 원인, 오른쪽은 영향입니다'}
               </span>
               <button
                 onClick={() => {
@@ -262,11 +256,11 @@ export function Explorer({
                     setActiveTab('analytics');
                     return;
                   }
-                  setEdgeMode((m) => (m === 'evidence' ? 'all' : 'evidence'));
+                  setEdgeMode((m) => (m === 'all' ? 'hidden' : 'all'));
                 }}
                 style={{ padding: '4px 10px', fontSize: 12, fontWeight: 600, borderRadius: 6, border: '1px solid #0f766e', background: '#ffffff', color: '#0f766e', cursor: 'pointer', pointerEvents: 'auto' }}
               >
-                {selectedNode ? '선택 해제' : edgeMode === 'evidence' ? '전체 연결 보기' : '근거 있는 세부문제끼리 보기'}
+                {selectedNode ? '선택 해제' : edgeMode === 'all' ? '화살표 숨기기' : '전체 화살표 보기'}
               </button>
             </div>
           )}
