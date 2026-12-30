@@ -4,9 +4,13 @@ import { useEffect, useState } from 'react';
 import { fetchArchive } from './client';
 import { ARCHIVE_FALLBACK, type ArchiveItem } from '../data/archive';
 
+// 한 번 받은 목록을 기억해 둔다. 다른 페이지에 갔다가 돌아와도 빈 화면부터 시작하지 않게(12-30: 홈에서 뒤로 가기 때 화면이 밀리던 문제).
+// 새로고침하면 비워지고, 페이지를 열 때마다 뒤에서 새 목록도 다시 받는다.
+let remembered: ArchiveItem[] = [];
+
 export function useArchive() {
-  const [items, setItems] = useState<ArchiveItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [items, setItems] = useState<ArchiveItem[]>(remembered);
+  const [loading, setLoading] = useState(remembered.length === 0);
   const [error, setError] = useState(false);
 
   useEffect(() => {
@@ -14,12 +18,13 @@ export function useArchive() {
     fetchArchive()
       .then((data) => {
         if (!active) return;
+        if (data.length > 0) remembered = data;
         setItems(data.length > 0 ? data : ARCHIVE_FALLBACK);
         setError(false);
       })
       .catch(() => {
         if (!active) return;
-        setItems(ARCHIVE_FALLBACK);
+        setItems(remembered.length > 0 ? remembered : ARCHIVE_FALLBACK);
         setError(true);
       })
       .finally(() => {

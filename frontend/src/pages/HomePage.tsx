@@ -27,7 +27,7 @@ function DomainCard({ domain }: { domain: DomainMeta }) {
 }
 
 export default function HomePage() {
-  const { items: archiveItems } = useArchive();
+  const { items: archiveItems, loading } = useArchive();
   // '최근 업데이트' = 자료실 목록과 같은 기준(발행일 최신순)으로 상위 3건
   const latestArchive = [...archiveItems].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
   return (
@@ -44,13 +44,15 @@ export default function HomePage() {
         </div>
       </section>
 
-      {latestArchive.length > 0 && (
+      {(loading || latestArchive.length > 0) && (
         <section aria-labelledby="news-h" style={{ maxWidth: 1200, margin: '0 auto', padding: '40px 24px 8px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 16, marginBottom: 16 }}>
             <h2 id="news-h" style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>최근 정부 자료</h2>
             <Link to="/archive" style={{ fontSize: 14, fontWeight: 600, color: '#b45309', textDecoration: 'none', whiteSpace: 'nowrap' }}>자료 전체 보기 →</Link>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
+            {/* 받는 동안 같은 크기의 빈 틀로 자리를 잡아 두어, 도착했을 때 아래 내용이 밀려나지 않게 한다(12-30) */}
+            {latestArchive.length === 0 && [0, 1, 2].map((n) => <div key={n} aria-hidden="true" style={{ height: 320, boxSizing: 'border-box', background: '#f1f5f9', border: '1px solid #e2e8f0', borderRadius: 12 }} />)}
             {latestArchive.map((item) => {
               const image = item.url ? ARCHIVE_EXTRAS[normalizeUrl(item.url)]?.image : undefined;
               return (
